@@ -40,7 +40,7 @@ export default async function VendorOverviewPage() {
   ]);
 
   const services: IWeddingService[] = servicesRes.data ?? [];
-  const activeService = services.filter((s) => s.isActive === true);
+  const activeService = services.filter((s) => s.isActive === true) && services.filter((s) => s.status === "approved")
 
   const bookings: BookingRequest[] = (bookingsRes.data ?? []).map((b) => ({
     ...b,

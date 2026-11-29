@@ -16,13 +16,13 @@ import { VendorInfoCard } from "@/components/services/VendorInfoCard";
 import { BookingRequestModal } from "@/components/services/BookingRequestModal";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/apis/public-api";
 import { cn } from "@/lib/utils";
 import type {
   ApiResponse,
   IWeddingService,
   WeddingService,
 } from "@/types/wedding";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 
 interface ServiceDetailPageProps {
   params: Promise<{ id: string }>;
@@ -50,7 +50,7 @@ export default async function ServiceDetailPage({
 
   const [session, serviceRes] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
-    apiFetch<ApiResponse<DetailService>>(`/service/${id}`, {
+    serverAuthFetch<ApiResponse<DetailService>>(`/service/${id}`, {
       cache: "no-store",
     }).catch(() => null),
   ]);
@@ -58,7 +58,7 @@ export default async function ServiceDetailPage({
   const service = serviceRes?.data ?? null;
   const userRole = session?.user?.role;
 
-  if (!service) {
+  if (!service || service.status !== "approved" || service.isActive === false) {
     notFound();
   }
 

@@ -14,9 +14,10 @@ export default async function BrowseServicesPage() {
   let activeServices: IWeddingService[] = [];
 
   try {
-    const res = await apiFetch<ApiResponse<IWeddingService[]>>("/service?isActive=true", {
-      cache: "no-store",
-    });
+    const res = await apiFetch<ApiResponse<IWeddingService[]>>(
+      "/service?isActive=true&status=approved",
+      { cache: "no-store" }
+    );
     activeServices = res.data ?? [];
   } catch {
     activeServices = [];

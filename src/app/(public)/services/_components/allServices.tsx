@@ -60,9 +60,11 @@ export function AllServices({ activeServices }: AllServicesProps) {
     return Array.from(locSet).sort();
   }, [activeServices]);
 
-  // Filter and sort services
+  // Filter and sort services (only approved & active services)
   const filteredServices = useMemo(() => {
-    let result = [...activeServices];
+    let result = activeServices.filter(
+      (s) => s.isActive === true && s.status === "approved"
+    );
 
     if (filters.search.trim()) {
       const q = filters.search.toLowerCase().trim();
@@ -120,19 +122,7 @@ export function AllServices({ activeServices }: AllServicesProps) {
           totalResults={filteredServices.length}
         />
 
-        {/* Preview Skeleton Toggle */}
-        <div className="flex items-center justify-end gap-3 text-xs text-muted-foreground font-sans">
-          <button
-            type="button"
-            onClick={() => setSimulateLoading((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-pure-alabaster hover:bg-soft-pearl text-deep-ink transition-colors cursor-pointer select-none"
-          >
-            <Loader2 className="size-3 text-rosewood" strokeWidth={1.5} />
-            <span>
-              {simulateLoading ? "Show real cards" : "Preview loading skeletons"}
-            </span>
-          </button>
-        </div>
+       
       </div>
 
       {/* Service Cards Grid / Skeleton / Empty State */}
