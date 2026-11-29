@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { apiFetch } from "@/lib/fetcher";
+import { resolveProfileImage } from "@/lib/utils";
 import type { UserProfile, UserRole } from "@/types/wedding";
 
 interface UserWithStatus extends UserProfile {
@@ -219,9 +220,9 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
                     <TableCell className="py-4 pl-6">
                       <div className="flex items-center gap-3">
                         <Avatar className="size-9 border border-border">
-                          {(u.avatar || u.image) && (
+                          {resolveProfileImage(u) && (
                             <AvatarImage
-                              src={(u.avatar || u.image) as string}
+                              src={resolveProfileImage(u)}
                               alt={u.name}
                             />
                           )}

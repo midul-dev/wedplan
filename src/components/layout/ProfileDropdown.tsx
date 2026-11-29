@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { toast } from "@/components/ui/sonner";
 import { signOut } from "@/lib/auth-client";
+import { resolveProfileImage } from "@/lib/utils";
 import type { IUser } from "@/types/wedding";
 
 interface ProfileDropdownProps {
@@ -70,13 +71,15 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
       ? "/dashboard/admin"
       : "/dashboard/customer/profile";
 
+  const profileImage = resolveProfileImage(user);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2.5 p-1 rounded-full hover:bg-zinc-100 transition-colors focus:outline-hidden cursor-pointer">
         <Avatar className="size-9 border border-zinc-200">
-          {(user.avatar || user.image) && (
+          {profileImage && (
             <AvatarImage
-              src={(user.avatar || user.image) as string}
+              src={profileImage}
               alt={user.name}
             />
           )}

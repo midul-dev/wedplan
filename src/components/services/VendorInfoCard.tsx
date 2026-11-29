@@ -2,6 +2,7 @@ import React from "react";
 import { Mail, CheckCircle2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { resolveProfileImage } from "@/lib/utils";
 import type { WeddingService } from "@/types/wedding";
 
 interface VendorInfoCardProps {
@@ -20,13 +21,15 @@ export function VendorInfoCard({ service }: VendorInfoCardProps) {
       .toUpperCase();
   };
 
+  const vendorAvatarSrc = resolveProfileImage(undefined, service);
+
   return (
     <div className="p-5 bg-soft-pearl border border-zinc-200/90 rounded-2xl space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Avatar className="size-12 border border-zinc-200">
-            {service.vendorImage && (
-              <AvatarImage src={service.vendorImage} alt={service.vendorName} />
+            {vendorAvatarSrc && (
+              <AvatarImage src={vendorAvatarSrc} alt={service.vendorName} />
             )}
             <AvatarFallback className="bg-rose-50 text-rosewood text-sm font-serif font-bold">
               {getInitials(service.vendorName)}

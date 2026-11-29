@@ -1,12 +1,15 @@
 import React from "react";
-import { DashboardShell } from "@/components/layout/DashboardShell";
-import { MOCK_USERS } from "@/data/mockData";
-import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { DashboardShell } from "@/components/layout/DashboardShell";
+import { auth } from "@/lib/auth";
+import { getDashboardPathByRole, resolveProfileImage } from "@/lib/utils";
+import type { IUser } from "@/types/wedding";
 
 export const metadata = {
   title: "Customer Dashboard — WedPlan",
-  description: "Manage your wedding bookings, artisan inquiries, and profile settings.",
+  description:
+    "Manage your wedding bookings, artisan inquiries, and profile settings.",
 };
 
 export default async function CustomerDashboardLayout({
@@ -14,11 +17,23 @@ export default async function CustomerDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
- const session = await auth.api.getSession({
-    headers: await headers() 
-})
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-const user = session?.user
+  if (!session?.user) {
+    redirect("/sign-in");
+  }
+
+  if (session.user.role !== "customer") {
+    redirect(getDashboardPathByRole(session.user.role));
+  }
+
+  const user: IUser = {
+    ...session.user,
+    role: session.user.role as IUser["role"],
+    avatar: resolveProfileImage(session.user),
+  };
 
   return <DashboardShell user={user}>{children}</DashboardShell>;
 }

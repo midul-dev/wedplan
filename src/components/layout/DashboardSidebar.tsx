@@ -25,7 +25,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { toast } from "@/components/ui/sonner";
 import { MOCK_USERS } from "@/data/mockData";
 import { type UserProfile, type IUser } from "@/types/wedding";
-import { cn } from "@/lib/utils";
+import { cn, resolveProfileImage } from "@/lib/utils";
 import { signOut } from "@/lib/auth-client";
 
 interface DashboardSidebarProps {
@@ -146,9 +146,9 @@ export function DashboardSidebar({
             <>
               <div className="flex items-center gap-3">
                 <Avatar className="size-9 border border-border">
-                  {(effectiveUser.avatar || effectiveUser.image) && (
+                  {resolveProfileImage(effectiveUser) && (
                     <AvatarImage
-                      src={(effectiveUser.avatar || effectiveUser.image) as string}
+                      src={resolveProfileImage(effectiveUser)}
                       alt={effectiveUser.name}
                     />
                   )}

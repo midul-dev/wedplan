@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { IUser } from "@/types/wedding";
 import { authClient } from "@/lib/auth-client";
+import { apiFetch } from "@/lib/fetcher";
+import { resolveProfileImage } from "@/lib/utils";
 
 interface ProfileSettingsFormProps {
   user?: IUser;
@@ -18,7 +20,7 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
   const router = useRouter();
   const [businessName, setBusinessName] = useState(user?.businessName || "");
   const [avatarUrl, setAvatarUrl] = useState(
-    user?.avatar || (user?.image as string) || "",
+    resolveProfileImage(user) || "",
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -50,7 +52,18 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
           image: avatarUrl || undefined,
         },
         {
-          onSuccess: () => {
+          onSuccess: async () => {
+            if (user?.id) {
+              await apiFetch(`/users/${user.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                  name,
+                  image: avatarUrl || undefined,
+                  avatarUrl: avatarUrl || undefined,
+                  businessName: businessName || undefined,
+                }),
+              }).catch(() => null);
+            }
             setIsSaving(false);
             setIsSaved(true);
             toast.success("Profile saved successfully", {

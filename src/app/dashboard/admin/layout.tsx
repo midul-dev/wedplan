@@ -1,14 +1,15 @@
 import React from "react";
-import { DashboardShell } from "@/components/layout/DashboardShell";
-import { MOCK_USERS } from "@/data/mockData";
-import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { IUser } from "@/types/wedding";
+import { DashboardShell } from "@/components/layout/DashboardShell";
+import { auth } from "@/lib/auth";
+import { getDashboardPathByRole, resolveProfileImage } from "@/lib/utils";
+import type { IUser } from "@/types/wedding";
 
 export const metadata = {
   title: "Admin Portal — WedPlan",
-  description: "Platform administration, directory curation, user moderation, and financial ledgers.",
+  description:
+    "Platform administration, directory curation, user moderation, and financial ledgers.",
 };
 
 export default async function AdminDashboardLayout({
@@ -16,18 +17,23 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-   const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-  
-    if (!session?.user) {
-      redirect("/sign-in");
-    }
-  
-    const user: IUser = {
-      ...session.user,
-      role: session.user.role as IUser["role"],
-      avatar: session.user.image || undefined,
-    };
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user) {
+    redirect("/sign-in");
+  }
+
+  if (session.user.role !== "admin") {
+    redirect(getDashboardPathByRole(session.user.role));
+  }
+
+  const user: IUser = {
+    ...session.user,
+    role: session.user.role as IUser["role"],
+    avatar: resolveProfileImage(session.user),
+  };
+
   return <DashboardShell user={user}>{children}</DashboardShell>;
 }

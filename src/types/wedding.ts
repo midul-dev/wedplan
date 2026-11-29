@@ -24,6 +24,8 @@ export interface IUser {
   role: UserRole | string;
   image?: string | null;
   avatar?: string;
+  avatarUrl?: string | null;
+  logo?: string | null;
   vendorTier?: VendorTier;
   phone?: string;
   location?: string;
