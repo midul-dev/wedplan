@@ -1,5 +1,9 @@
 import React from "react";
-import { MotionSection } from "@/components/shared/MotionSection";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from "@/components/shared/MotionSection";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 
 const BENEFITS = [
@@ -39,9 +43,9 @@ export function WhyChooseWedPlan() {
       />
 
       {/* 4 editorial benefit columns separated by hairline top borders */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {BENEFITS.map((b) => (
-          <div
+          <MotionStaggerItem
             key={b.number}
             className="flex flex-col border-t border-border pt-6 space-y-3"
           >
@@ -54,9 +58,9 @@ export function WhyChooseWedPlan() {
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
               {b.description}
             </p>
-          </div>
+          </MotionStaggerItem>
         ))}
-      </div>
+      </MotionStaggerGrid>
     </MotionSection>
   );
 }

@@ -9,7 +9,11 @@ import {
   Shirt,
   ArrowRight,
 } from "lucide-react";
-import { MotionSection } from "@/components/shared/MotionSection";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from "@/components/shared/MotionSection";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { SERVICE_CATEGORIES, ServiceCategory } from "@/types/wedding";
 
@@ -70,43 +74,44 @@ export function CategoryGrid() {
         />
 
         {/* 6 Categories Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {CATEGORIES_DATA.map((cat) => {
             const Icon = cat.icon;
             return (
-              <Link
-                key={cat.title}
-                href={`/services?category=${encodeURIComponent(cat.title)}`}
-                className="group flex flex-col justify-between p-5 bg-pure-alabaster border border-border rounded-xl transition-colors hover:border-deep-ink/20"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center justify-center size-10 rounded-lg bg-soft-pearl text-muted-foreground border border-border group-hover:bg-rosewood group-hover:text-pure-alabaster group-hover:border-rosewood transition-colors">
-                      <Icon className="size-4" strokeWidth={1.5} />
+              <MotionStaggerItem key={cat.title}>
+                <Link
+                  href={`/services?category=${encodeURIComponent(cat.title)}`}
+                  className="group flex h-full flex-col justify-between p-5 bg-pure-alabaster border border-border rounded-xl transition-colors hover:border-deep-ink/20"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-center size-10 rounded-lg bg-soft-pearl text-muted-foreground border border-border group-hover:bg-rosewood group-hover:text-pure-alabaster group-hover:border-rosewood transition-colors">
+                        <Icon className="size-4" strokeWidth={1.5} />
+                      </div>
+                      <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                        {cat.count}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                      {cat.count}
-                    </span>
+
+                    <div className="space-y-1.5">
+                      <h3 className="font-serif text-lg font-medium text-deep-ink group-hover:text-rosewood transition-colors">
+                        {cat.title}
+                      </h3>
+                      <p className="font-sans text-sm text-muted-foreground leading-relaxed">
+                        {cat.tagline}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <h3 className="font-serif text-lg font-medium text-deep-ink group-hover:text-rosewood transition-colors">
-                      {cat.title}
-                    </h3>
-                    <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-                      {cat.tagline}
-                    </p>
+                  <div className="pt-4 mt-4 border-t border-border flex items-center justify-between text-xs font-medium text-rosewood">
+                    <span>Browse category</span>
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
                   </div>
-                </div>
-
-                <div className="pt-4 mt-4 border-t border-border flex items-center justify-between text-xs font-medium text-rosewood">
-                  <span>Browse category</span>
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
-                </div>
-              </Link>
+                </Link>
+              </MotionStaggerItem>
             );
           })}
-        </div>
+        </MotionStaggerGrid>
       </MotionSection>
     </div>
   );

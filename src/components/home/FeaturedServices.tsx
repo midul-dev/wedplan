@@ -1,7 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Store } from "lucide-react";
-import { MotionSection } from "@/components/shared/MotionSection";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from "@/components/shared/MotionSection";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { ServiceCard } from "@/components/shared/ServiceCard";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -59,11 +63,13 @@ export async function FeaturedServices() {
       />
 
       {services.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service) => (
-            <ServiceCard key={service._id} service={toCardService(service)} />
+            <MotionStaggerItem key={service._id}>
+              <ServiceCard service={toCardService(service)} className="h-full" />
+            </MotionStaggerItem>
           ))}
-        </div>
+        </MotionStaggerGrid>
       ) : (
         <EmptyState
           icon={Store}

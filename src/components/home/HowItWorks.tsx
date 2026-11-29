@@ -1,7 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Compass, CalendarCheck2, ShieldCheck } from "lucide-react";
-import { MotionSection } from "@/components/shared/MotionSection";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from "@/components/shared/MotionSection";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -47,11 +51,11 @@ export function HowItWorks() {
         </div>
 
         {/* 3 Numbered Steps Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {STEPS.map((s) => {
             const Icon = s.icon;
             return (
-              <div
+              <MotionStaggerItem
                 key={s.step}
                 className="relative flex flex-col justify-between p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors space-y-6"
               >
@@ -72,10 +76,10 @@ export function HowItWorks() {
                     {s.description}
                   </p>
                 </div>
-              </div>
+              </MotionStaggerItem>
             );
           })}
-        </div>
+        </MotionStaggerGrid>
 
         {/* Bottom CTA Banner */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

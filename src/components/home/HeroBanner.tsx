@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { Search, MapPin, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MotionReveal } from "@/components/shared/MotionSection";
 
 export function HeroBanner() {
   return (
@@ -22,7 +23,7 @@ export function HeroBanner() {
 
       {/* Main Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 md:pt-32 md:pb-28">
-        <div className="max-w-2xl space-y-6 text-left">
+        <MotionReveal className="max-w-2xl space-y-6 text-left">
           {/* Headline */}
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.02em] text-pure-alabaster leading-[1.08]">
             Find vetted venues and artisans for your wedding day
@@ -84,7 +85,7 @@ export function HeroBanner() {
             <span aria-hidden="true">·</span>
             <span>Itemized package pricing</span>
           </div>
-        </div>
+        </MotionReveal>
       </div>
     </div>
   );
