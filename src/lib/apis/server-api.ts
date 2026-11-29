@@ -11,7 +11,6 @@ export async function serverAuthFetch<T = unknown>(
   const { token } = await auth.api.getToken({
     headers: incomingHeaders,
   });
-  console.log("JWT Token:", token);
 
   const res = await fetch(`${BASE_URL}${endpoint}`, {
     ...options,
@@ -23,10 +22,14 @@ export async function serverAuthFetch<T = unknown>(
     },
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new Error(data.message || "Server request failed");
+    throw new Error(data?.message || `Server request failed (${res.status})`);
+  }
+
+  if (!data) {
+    throw new Error("Invalid response from server");
   }
 
   return data as T;

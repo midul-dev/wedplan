@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,13 +55,17 @@ export function AdminServicesTable({
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter);
   const [isFiltering, setIsFiltering] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const isFirstRender = useRef(true);
 
-  const handleStatusFilterChange = async (nextStatus: string) => {
-    setStatusFilter(nextStatus);
+  const fetchFilteredServices = async (
+    nextStatus: string,
+    nextSearch: string
+  ) => {
     setIsFiltering(true);
     try {
       const params = new URLSearchParams();
       if (nextStatus !== "all") params.set("status", nextStatus);
+      if (nextSearch.trim()) params.set("search", nextSearch.trim());
       if (backendLimit) params.set("limit", String(backendLimit));
       const query = params.toString();
 
@@ -79,16 +83,19 @@ export function AdminServicesTable({
     }
   };
 
-  const filteredServices = useMemo(() => {
-    return services.filter((s) => {
-      return (
-        !search.trim() ||
-        s.title.toLowerCase().includes(search.toLowerCase()) ||
-        (s.vendorName || "").toLowerCase().includes(search.toLowerCase()) ||
-        s.category.toLowerCase().includes(search.toLowerCase())
-      );
-    });
-  }, [services, search]);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      fetchFilteredServices(statusFilter, search);
+    }, 300);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, statusFilter]);
 
   const handleStatusChange = async (
     id: string,
@@ -111,7 +118,7 @@ export function AdminServicesTable({
         toast.info("Status updated", { description: msg });
       }
       setTimeout(() => setFeedback(null), 3000);
-      await handleStatusFilterChange(statusFilter);
+      await fetchFilteredServices(statusFilter, search);
       router.refresh();
     } catch (error) {
       toast.error(
@@ -128,7 +135,7 @@ export function AdminServicesTable({
       setFeedback(msg);
       toast.success("Service deleted", { description: msg });
       setTimeout(() => setFeedback(null), 3000);
-      await handleStatusFilterChange(statusFilter);
+      await fetchFilteredServices(statusFilter, search);
       router.refresh();
     } catch (error) {
       toast.error(
@@ -164,7 +171,7 @@ export function AdminServicesTable({
           <Select
             value={statusFilter}
             disabled={isFiltering}
-            onValueChange={(val) => handleStatusFilterChange(val || "all")}
+            onValueChange={(val) => setStatusFilter(val || "all")}
           >
             <SelectTrigger className="w-full h-10 rounded-xl bg-white border-zinc-200 text-sm font-sans">
               <SelectValue placeholder="All Statuses" />
@@ -180,7 +187,7 @@ export function AdminServicesTable({
       </div>
 
       {/* Services Table */}
-      {filteredServices.length === 0 ? (
+      {services.length === 0 ? (
         <EmptyState
           title="No Services Found"
           description="Try modifying your keyword search or switching status filters."
@@ -208,7 +215,7 @@ export function AdminServicesTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredServices.map((service) => {
+              {services.map((service) => {
                 const imageSrc = getServiceImage(service);
                 const formattedPrice = new Intl.NumberFormat("en-US", {
                   style: "currency",

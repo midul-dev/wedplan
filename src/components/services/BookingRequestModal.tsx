@@ -61,6 +61,8 @@ export function BookingRequestModal({
 
     if (!user) {
       toast.error("Please sign in with a Customer account to book.");
+      setOpen(false);
+      router.push("/sign-in");
       return;
     }
 

@@ -50,6 +50,8 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
         {
           name,
           image: avatarUrl || undefined,
+          businessName:
+            user?.role === "vendor" ? businessName.trim() || undefined : undefined,
         },
         {
           onSuccess: async () => {
@@ -105,6 +107,14 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
       return;
     }
 
+    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+    if (!apiKey) {
+      toast.error("Upload unavailable", {
+        description: "Image upload service is not configured.",
+      });
+      return;
+    }
+
     const formData = new FormData();
     formData.append("image", file);
 
@@ -112,7 +122,7 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
 
     try {
       const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+        `https://api.imgbb.com/1/upload?key=${apiKey}`,
         {
           method: "POST",
           body: formData,
@@ -120,7 +130,7 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
       );
       const data = await res.json();
       if (data.success) {
-        setAvatarUrl(data.data.display_url); // লাইভ ইমেজ লিংক স্টেটে সেট হবে
+        setAvatarUrl(data.data.display_url);
         toast.success("Image uploaded!", { id: toastId });
       } else {
         throw new Error(data.error?.message || "Upload failed");
@@ -128,7 +138,10 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
     } catch (error) {
       toast.error("Upload failed", {
         id: toastId,
-        description: "Something went wrong while uploading.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while uploading.",
       });
     }
   };

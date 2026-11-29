@@ -6,10 +6,15 @@ export const authClient = createAuthClient({
     plugins: [inferAdditionalFields({
       user: {
         role: {
-      type: "string",
-      defaultValue: "customer",
-      input: true,
-    },
+          type: "string",
+          defaultValue: "customer",
+          input: true,
+        },
+        businessName: {
+          type: "string",
+          required: false,
+          input: true,
+        },
       }
   }), jwtClient()],
 })

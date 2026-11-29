@@ -68,7 +68,7 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
     user.role === "vendor"
       ? "/dashboard/vendor/profile"
       : user.role === "admin"
-      ? "/dashboard/admin"
+      ? "/dashboard/admin/profile"
       : "/dashboard/customer/profile";
 
   const profileImage = resolveProfileImage(user);

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Upload, User, Store, Check, Sparkles, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Upload, User, Store, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
@@ -14,8 +14,14 @@ export function SignUpForm() {
   const router = useRouter();
   const [role, setRole] = useState<"customer" | "vendor">("customer");
   const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const hasMinLength = password.length >= 6;
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasLowercase = /[a-z]/.test(password);
+  const isPasswordValid = hasMinLength && hasUppercase && hasLowercase;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
@@ -27,6 +33,14 @@ export function SignUpForm() {
             });
             return;
           }
+
+          const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+          if (!apiKey) {
+            toast.error("Upload unavailable", {
+              description: "Image upload service is not configured.",
+            });
+            return;
+          }
       
           const formData = new FormData();
           formData.append("image", file);
@@ -35,7 +49,7 @@ export function SignUpForm() {
       
           try {
             const res = await fetch(
-              `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+              `https://api.imgbb.com/1/upload?key=${apiKey}`,
               {
                 method: "POST",
                 body: formData,
@@ -51,7 +65,10 @@ export function SignUpForm() {
           } catch (error) {
             toast.error("Upload failed", {
               id: toastId,
-              description: "Something went wrong while uploading.",
+              description:
+                error instanceof Error
+                  ? error.message
+                  : "Something went wrong while uploading.",
             });
           }
 
@@ -64,8 +81,28 @@ export function SignUpForm() {
       email: string;
       name: string;
       password: string;
+      businessName?: string;
       image?: string;
     };
+
+    if (role === "vendor" && !user.businessName?.trim()) {
+      toast.error("Business name is required", {
+        description: "Please enter your studio or business name.",
+      });
+      return;
+    }
+
+    if (
+      user.password.length < 6 ||
+      !/[A-Z]/.test(user.password) ||
+      !/[a-z]/.test(user.password)
+    ) {
+      toast.error("Password does not meet requirements", {
+        description:
+          "Use at least 6 characters with one uppercase and one lowercase letter.",
+      });
+      return;
+    }
 
     setLoading(true);
 
@@ -76,6 +113,8 @@ export function SignUpForm() {
           password: user.password,
           name: user.name,
           role: role,
+          businessName:
+            role === "vendor" ? user.businessName?.trim() : undefined,
           image: fileUrl ?? undefined,
         },
         {
@@ -173,6 +212,22 @@ export function SignUpForm() {
           />
         </div>
 
+        {/* Business / Studio Name (Vendors only) */}
+        {role === "vendor" && (
+          <div className="space-y-1.5 text-left">
+            <label className="text-xs font-semibold text-deep-ink">
+              Business / Studio Name
+            </label>
+            <Input
+              type="text"
+              required
+              placeholder="e.g. Atelier Lumière Studio"
+              name="businessName"
+              className="rounded-xl bg-white border-zinc-200 h-10 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
+            />
+          </div>
+        )}
+
         {/* Email Address */}
         <div className="space-y-1.5 text-left">
           <label className="text-xs font-semibold text-deep-ink">
@@ -196,6 +251,9 @@ export function SignUpForm() {
             <Input
               type={showPassword ? "text" : "password"}
               required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               name="password"
               className="rounded-xl bg-white border-zinc-200 h-10 text-sm pr-10 focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
@@ -209,10 +267,36 @@ export function SignUpForm() {
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
-          {/* Subtle Helper Text */}
-          <p className="text-[11px] text-zinc-500 font-sans">
-            Min 6 characters, 1 uppercase, 1 lowercase
-          </p>
+          {/* Live Password Rules */}
+          <ul className="space-y-1 pt-1 text-[11px] font-sans">
+            <li
+              className={cn(
+                "flex items-center gap-1.5 transition-colors",
+                hasMinLength ? "text-botanical-sage font-medium" : "text-muted-foreground"
+              )}
+            >
+              <Check className="size-3 shrink-0" strokeWidth={1.75} />
+              <span>Minimum 6 characters</span>
+            </li>
+            <li
+              className={cn(
+                "flex items-center gap-1.5 transition-colors",
+                hasUppercase ? "text-botanical-sage font-medium" : "text-muted-foreground"
+              )}
+            >
+              <Check className="size-3 shrink-0" strokeWidth={1.75} />
+              <span>One uppercase letter</span>
+            </li>
+            <li
+              className={cn(
+                "flex items-center gap-1.5 transition-colors",
+                hasLowercase ? "text-botanical-sage font-medium" : "text-muted-foreground"
+              )}
+            >
+              <Check className="size-3 shrink-0" strokeWidth={1.75} />
+              <span>One lowercase letter</span>
+            </li>
+          </ul>
         </div>
 
         {/* Optional Profile Image Dropzone UI */}
@@ -252,7 +336,7 @@ export function SignUpForm() {
         {/* Submit Rosewood CTA */}
         <Button
           type="submit"
-          disabled={loading}
+          disabled={loading || (password.length > 0 && !isPasswordValid)}
           className="w-full bg-rosewood hover:bg-rosewood-hover text-white rounded-xl h-11 text-sm font-medium transition-colors shadow-xs mt-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (

@@ -9,7 +9,6 @@ export const authApiFetch = async <T = unknown>(
   options: RequestInit = {}
 ): Promise<T> => {
   const { data: tokenData } = await authClient.token();
-  console.log("JWT Token:", tokenData?.token);
 
   const res = await fetch(`${BASE_URL}${endpoint}`, {
     ...options,
@@ -20,10 +19,14 @@ export const authApiFetch = async <T = unknown>(
     },
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new Error(data.message || "Something went wrong");
+    throw new Error(data?.message || `Request failed (${res.status})`);
+  }
+
+  if (!data) {
+    throw new Error("Invalid response from server");
   }
 
   return data as T;

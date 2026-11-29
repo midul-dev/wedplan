@@ -14,6 +14,7 @@ import {
 import { ServiceGallery } from "@/components/services/ServiceGallery";
 import { VendorInfoCard } from "@/components/services/VendorInfoCard";
 import { BookingRequestModal } from "@/components/services/BookingRequestModal";
+import { RedirectToSignIn } from "@/components/auth/RedirectToSignIn";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -48,15 +49,18 @@ export default async function ServiceDetailPage({
 }: ServiceDetailPageProps) {
   const { id } = await params;
 
-  const [session, serviceRes] = await Promise.all([
-    auth.api.getSession({ headers: await headers() }),
-    serverAuthFetch<ApiResponse<DetailService>>(`/service/${id}`, {
-      cache: "no-store",
-    }).catch(() => null),
-  ]);
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) {
+    return <RedirectToSignIn />;
+  }
+
+  const serviceRes = await serverAuthFetch<ApiResponse<DetailService>>(
+    `/service/${id}`,
+    { cache: "no-store" }
+  ).catch(() => null);
 
   const service = serviceRes?.data ?? null;
-  const userRole = session?.user?.role;
+  const userRole = session.user.role;
 
   if (!service || service.status !== "approved" || service.isActive === false) {
     notFound();

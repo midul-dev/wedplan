@@ -93,6 +93,13 @@ export function AddServiceForm({
       });
       return;
     }
+    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+    if (!apiKey) {
+      toast.error("Upload unavailable", {
+        description: "Image upload service is not configured.",
+      });
+      return;
+    }
     const formData = new FormData();
     formData.append("image", file);
 
@@ -100,7 +107,7 @@ export function AddServiceForm({
 
     try {
       const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+        `https://api.imgbb.com/1/upload?key=${apiKey}`,
         {
           method: "POST",
           body: formData,
@@ -117,7 +124,10 @@ export function AddServiceForm({
     } catch (error) {
       toast.error("Upload failed", {
         id: toastId,
-        description: "Something went wrong while uploading.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while uploading.",
       });
     }
   };
@@ -146,7 +156,7 @@ export function AddServiceForm({
       image: imageUrl,
       vendorId: user?.id,
       vendorEmail: user?.email,
-      vendorName: user?.name,
+      vendorName: user?.businessName || user?.name,
       vendorImage: user?.image,
     };
 

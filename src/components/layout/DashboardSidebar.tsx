@@ -94,6 +94,7 @@ export function DashboardSidebar({
         { label: "Manage Users", href: "/dashboard/admin/users", icon: Users, exact: false },
         { label: "Manage Services", href: "/dashboard/admin/services", icon: FolderKanban, exact: false },
         { label: "Transactions", href: "/dashboard/admin/transactions", icon: Receipt, exact: false },
+        { label: "Profile Settings", href: "/dashboard/admin/profile", icon: User, exact: false },
       ],
     },
   }[role];
@@ -158,9 +159,13 @@ export function DashboardSidebar({
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-deep-ink font-serif truncate">
-                    {effectiveUser.name}
+                    {role === "vendor" && effectiveUser.businessName
+                      ? effectiveUser.businessName
+                      : effectiveUser.name}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">{effectiveUser.email}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {effectiveUser.email}
+                  </p>
                 </div>
               </div>
 

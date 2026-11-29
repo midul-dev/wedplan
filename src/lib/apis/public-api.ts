@@ -1,5 +1,4 @@
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export const apiFetch = async <T = unknown>(
   endpoint: string,
@@ -13,14 +12,15 @@ export const apiFetch = async <T = unknown>(
     },
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new Error(data.message || "Something went wrong");
+    throw new Error(data?.message || `Request failed (${res.status})`);
+  }
+
+  if (!data) {
+    throw new Error("Invalid response from server");
   }
 
   return data as T;
 };
-
-
-

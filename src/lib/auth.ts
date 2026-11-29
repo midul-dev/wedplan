@@ -20,6 +20,11 @@ export const auth = betterAuth({
         defaultValue: "customer",
         input: true,
       },
+      businessName: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
   plugins: [
