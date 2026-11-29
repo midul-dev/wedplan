@@ -19,7 +19,7 @@ import { serverAuthFetch } from "@/lib/apis/server-api";
 import type { ApiResponse, IUser, IWeddingService } from "@/types/wedding";
 
 export default async function AdminOverviewPage() {
-  const [session, usersRes, servicesRes] = await Promise.all([
+  const [session, usersRes, servicesRes, pendingQueueRes] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
     serverAuthFetch<ApiResponse<IUser[]>>("/users", { cache: "no-store" }).catch(() => ({
       success: false,
@@ -31,6 +31,13 @@ export default async function AdminOverviewPage() {
       success: false,
       data: [] as IWeddingService[],
     })),
+    serverAuthFetch<ApiResponse<IWeddingService[]>>(
+      "/service?status=pending&limit=3",
+      { cache: "no-store" }
+    ).catch(() => ({
+      success: false,
+      data: [] as IWeddingService[],
+    })),
   ]);
 
   if (!session?.user) {
@@ -39,6 +46,7 @@ export default async function AdminOverviewPage() {
 
   const users = usersRes.data ?? [];
   const services = servicesRes.data ?? [];
+  const pendingQueueServices = pendingQueueRes.data ?? [];
 
   const vendors = users.filter((u) => u.role === "vendor");
   const freeVendors = vendors.filter((u) => u.vendorTier !== "premium").length;
@@ -135,9 +143,9 @@ export default async function AdminOverviewPage() {
         </div>
 
         <AdminServicesTable
-          services={services}
+          services={pendingQueueServices}
           initialStatusFilter="pending"
-          limit={5}
+          backendLimit={3}
         />
       </div>
     </div>

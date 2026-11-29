@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Ban, CheckCircle2, ShieldAlert } from "lucide-react";
 import {
@@ -26,9 +26,10 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { authApiFetch } from "@/lib/apis/client-api";
 import { resolveProfileImage } from "@/lib/utils";
-import type { UserProfile, UserRole } from "@/types/wedding";
+import type { ApiResponse, UserProfile, UserRole } from "@/types/wedding";
 
 interface UserWithStatus extends UserProfile {
+  _id?: string;
   isBlocked?: boolean;
 }
 
@@ -41,23 +42,51 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
   const [users, setUsers] = useState<UserWithStatus[]>(initialUsers);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [isFiltering, setIsFiltering] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const isFirstRender = useRef(true);
 
-  const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      const matchSearch =
-        !search.trim() ||
-        u.name.toLowerCase().includes(search.toLowerCase()) ||
-        u.email.toLowerCase().includes(search.toLowerCase());
+  const fetchFilteredUsers = async (nextRole: string, nextSearch: string) => {
+    setIsFiltering(true);
+    try {
+      const params = new URLSearchParams();
+      if (nextRole !== "all") params.set("role", nextRole);
+      if (nextSearch.trim()) params.set("search", nextSearch.trim());
+      const query = params.toString();
 
-      const matchRole =
-        roleFilter === "all" ||
-        (u.role || "").toLowerCase() === roleFilter.toLowerCase();
+      const res = await authApiFetch<ApiResponse<UserWithStatus[]>>(
+        `/users${query ? `?${query}` : ""}`,
+        { cache: "no-store" }
+      );
+      const normalized = (res.data ?? []).map((u) => ({
+        ...u,
+        id: u._id || u.id,
+        isBlocked: Boolean(u.isBlocked),
+      }));
+      setUsers(normalized);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to filter users"
+      );
+    } finally {
+      setIsFiltering(false);
+    }
+  };
 
-      return matchSearch && matchRole;
-    });
-  }, [users, search, roleFilter]);
+  // Debounced backend search when typing
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      fetchFilteredUsers(roleFilter, search);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [search, roleFilter]);
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -163,7 +192,11 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
         </div>
 
         <div className="w-full sm:w-48">
-          <Select value={roleFilter} onValueChange={(val) => setRoleFilter(val || "all")}>
+          <Select
+            value={roleFilter}
+            disabled={isFiltering}
+            onValueChange={(val) => setRoleFilter(val || "all")}
+          >
             <SelectTrigger className="w-full h-9 rounded-lg bg-pure-alabaster border-border text-sm font-sans">
               <SelectValue placeholder="All roles" />
             </SelectTrigger>
@@ -178,7 +211,7 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
       </div>
 
       {/* Users Table */}
-      {filteredUsers.length === 0 ? (
+      {users.length === 0 ? (
         <EmptyState
           icon={ShieldAlert}
           title="No users match"
@@ -207,7 +240,7 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredUsers.map((u) => {
+              {users.map((u) => {
                 const isBlocked = Boolean(u.isBlocked);
                 const isRowUpdating = updatingId === u.id;
 

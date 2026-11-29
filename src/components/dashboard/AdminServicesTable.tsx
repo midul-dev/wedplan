@@ -26,12 +26,12 @@ import { toast } from "@/components/ui/sonner";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { authApiFetch } from "@/lib/apis/client-api";
-import type { IWeddingService, ServiceStatus } from "@/types/wedding";
+import type { ApiResponse, IWeddingService, ServiceStatus } from "@/types/wedding";
 
 interface AdminServicesTableProps {
   services?: IWeddingService[];
   initialStatusFilter?: string;
-  limit?: number;
+  backendLimit?: number;
 }
 
 function getServiceImage(service: IWeddingService): string | null {
@@ -47,35 +47,48 @@ function getServiceImage(service: IWeddingService): string | null {
 export function AdminServicesTable({
   services: initialServices = [],
   initialStatusFilter = "all",
-  limit,
+  backendLimit,
 }: AdminServicesTableProps) {
   const router = useRouter();
   const [services, setServices] = useState<IWeddingService[]>(initialServices);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter);
+  const [isFiltering, setIsFiltering] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const handleStatusFilterChange = async (nextStatus: string) => {
+    setStatusFilter(nextStatus);
+    setIsFiltering(true);
+    try {
+      const params = new URLSearchParams();
+      if (nextStatus !== "all") params.set("status", nextStatus);
+      if (backendLimit) params.set("limit", String(backendLimit));
+      const query = params.toString();
+
+      const res = await authApiFetch<ApiResponse<IWeddingService[]>>(
+        `/service${query ? `?${query}` : ""}`,
+        { cache: "no-store" }
+      );
+      setServices(res.data ?? []);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to filter services"
+      );
+    } finally {
+      setIsFiltering(false);
+    }
+  };
+
   const filteredServices = useMemo(() => {
-    let result = services.filter((s) => {
-      const status = (s.status ?? "pending").toLowerCase();
-      const matchSearch =
+    return services.filter((s) => {
+      return (
         !search.trim() ||
         s.title.toLowerCase().includes(search.toLowerCase()) ||
         (s.vendorName || "").toLowerCase().includes(search.toLowerCase()) ||
-        s.category.toLowerCase().includes(search.toLowerCase());
-
-      const matchStatus =
-        statusFilter === "all" || status === statusFilter.toLowerCase();
-
-      return matchSearch && matchStatus;
+        s.category.toLowerCase().includes(search.toLowerCase())
+      );
     });
-
-    if (limit) {
-      result = result.slice(0, limit);
-    }
-
-    return result;
-  }, [services, search, statusFilter, limit]);
+  }, [services, search]);
 
   const handleStatusChange = async (
     id: string,
@@ -88,9 +101,6 @@ export function AdminServicesTable({
         body: JSON.stringify({ status: newStatus }),
       });
 
-      setServices((prev) =>
-        prev.map((s) => (s._id === id ? { ...s, status: newStatus } : s))
-      );
       const msg = `Service "${title}" marked as ${newStatus}.`;
       setFeedback(msg);
       if (newStatus === "approved") {
@@ -101,6 +111,7 @@ export function AdminServicesTable({
         toast.info("Status updated", { description: msg });
       }
       setTimeout(() => setFeedback(null), 3000);
+      await handleStatusFilterChange(statusFilter);
       router.refresh();
     } catch (error) {
       toast.error(
@@ -113,11 +124,11 @@ export function AdminServicesTable({
     try {
       await authApiFetch(`/service/${id}`, { method: "DELETE" });
 
-      setServices((prev) => prev.filter((s) => s._id !== id));
       const msg = `Service "${title}" has been deleted from the directory.`;
       setFeedback(msg);
       toast.success("Service deleted", { description: msg });
       setTimeout(() => setFeedback(null), 3000);
+      await handleStatusFilterChange(statusFilter);
       router.refresh();
     } catch (error) {
       toast.error(
@@ -152,7 +163,8 @@ export function AdminServicesTable({
         <div className="w-full sm:w-48">
           <Select
             value={statusFilter}
-            onValueChange={(val) => setStatusFilter(val || "all")}
+            disabled={isFiltering}
+            onValueChange={(val) => handleStatusFilterChange(val || "all")}
           >
             <SelectTrigger className="w-full h-10 rounded-xl bg-white border-zinc-200 text-sm font-sans">
               <SelectValue placeholder="All Statuses" />
