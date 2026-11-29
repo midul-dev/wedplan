@@ -10,12 +10,39 @@ export const metadata = {
     "Compare private estates, documentary photographers, florists, and couture ateliers for your celebration.",
 };
 
-export default async function BrowseServicesPage() {
+interface BrowseServicesPageProps {
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    location?: string;
+    sortBy?: string;
+  }>;
+}
+
+export default async function BrowseServicesPage({
+  searchParams,
+}: BrowseServicesPageProps) {
+  const params = await searchParams;
+  const query = new URLSearchParams({
+    isActive: "true",
+    status: "approved",
+  });
+  if (params.q) query.set("search", params.q);
+  if (params.category && params.category !== "all") {
+    query.set("category", params.category);
+  }
+  if (params.location && params.location !== "all") {
+    query.set("location", params.location);
+  }
+  if (params.sortBy && params.sortBy !== "featured") {
+    query.set("sortBy", params.sortBy);
+  }
+
   let activeServices: IWeddingService[] = [];
 
   try {
     const res = await apiFetch<ApiResponse<IWeddingService[]>>(
-      "/service?isActive=true&status=approved",
+      `/service?${query.toString()}`,
       { cache: "no-store" }
     );
     activeServices = res.data ?? [];

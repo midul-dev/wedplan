@@ -25,8 +25,9 @@ export default async function CustomerDashboardLayout({
     redirect("/sign-in");
   }
 
-  if (session.user.role !== "customer") {
-    redirect(getDashboardPathByRole(session.user.role));
+  const role = session.user.role;
+  if (role === "admin" || role === "vendor") {
+    redirect(getDashboardPathByRole(role));
   }
 
   const user: IUser = {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { SearchX, RotateCcw, Loader2 } from "lucide-react";
 import { ServiceCard } from "@/components/shared/ServiceCard";
@@ -11,88 +11,96 @@ import {
   ServiceFilterBar,
   type FilterState,
 } from "@/components/services/ServiceFilterBar";
-import type { IWeddingService, WeddingService } from "@/types/wedding";
+import { apiFetch } from "@/lib/apis/public-api";
+import type { ApiResponse, IWeddingService, WeddingService } from "@/types/wedding";
 
 interface AllServicesProps {
   activeServices: IWeddingService[];
 }
 
-function toCardService(activeServices: IWeddingService): WeddingService & {
-  id: string;
-  featuredImage: string;
-  vendorTier?: string;
-} {
+function toCardService(service: IWeddingService): WeddingService {
   const imageUrl =
-    activeServices.featuredImage ||
-    activeServices.image ||
-    (Array.isArray(activeServices.images) ? activeServices.images[0] : activeServices.images) ||
+    service.featuredImage ||
+    service.image ||
+    (Array.isArray(service.images) ? service.images[0] : service.images) ||
     "";
 
   return {
-    ...(activeServices as unknown as WeddingService),
-    id: activeServices._id,
+    ...(service as unknown as WeddingService),
+    id: service._id,
     featuredImage: imageUrl,
   };
 }
 
-export function AllServices({ activeServices }: AllServicesProps) {
+export function AllServices({ activeServices: initialServices }: AllServicesProps) {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("category") || "all";
   const initialQuery = searchParams.get("q") || "";
   const initialLocation = searchParams.get("location") || "all";
 
+  const [services, setServices] = useState<IWeddingService[]>(initialServices);
   const [filters, setFilters] = useState<FilterState>({
     search: initialQuery,
     category: initialCategory,
     location: initialLocation,
     sortBy: "featured",
   });
-
+  const [isLoading, setIsLoading] = useState(false);
   const [simulateLoading, setSimulateLoading] = useState(false);
+  const isFirstRender = useRef(true);
 
-  
-
-  // Extract unique locations from active services
   const locations = useMemo(() => {
     const locSet = new Set(
-      activeServices.map((s) => s.location).filter(Boolean)
+      initialServices.map((s) => s.location).filter(Boolean)
     );
     return Array.from(locSet).sort();
-  }, [activeServices]);
+  }, [initialServices]);
 
-  // Filter and sort services (only approved & active services)
-  const filteredServices = useMemo(() => {
-    let result = activeServices.filter(
-      (s) => s.isActive === true && s.status === "approved"
-    );
+  const fetchFilteredServices = async (nextFilters: FilterState) => {
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({
+        isActive: "true",
+        status: "approved",
+      });
 
-    if (filters.search.trim()) {
-      const q = filters.search.toLowerCase().trim();
-      result = result.filter(
-        (s) =>
-          s.title.toLowerCase().includes(q) ||
-          (s.vendorName || "").toLowerCase().includes(q) ||
-          s.location.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q)
+      if (nextFilters.search.trim()) {
+        params.set("search", nextFilters.search.trim());
+      }
+      if (nextFilters.category && nextFilters.category !== "all") {
+        params.set("category", nextFilters.category);
+      }
+      if (nextFilters.location && nextFilters.location !== "all") {
+        params.set("location", nextFilters.location);
+      }
+      if (nextFilters.sortBy && nextFilters.sortBy !== "featured") {
+        params.set("sortBy", nextFilters.sortBy);
+      }
+
+      const res = await apiFetch<ApiResponse<IWeddingService[]>>(
+        `/service?${params.toString()}`,
+        { cache: "no-store" }
       );
+      setServices(res.data ?? []);
+    } catch {
+      setServices([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
     }
 
-    if (filters.category && filters.category !== "all") {
-      result = result.filter((s) => s.category === filters.category);
-    }
+    const timer = setTimeout(() => {
+      fetchFilteredServices(filters);
+    }, 300);
 
-    if (filters.location && filters.location !== "all") {
-      result = result.filter((s) => s.location === filters.location);
-    }
-
-    if (filters.sortBy === "price-asc") {
-      result.sort((a, b) => Number(a.price) - Number(b.price));
-    } else if (filters.sortBy === "price-desc") {
-      result.sort((a, b) => Number(b.price) - Number(a.price));
-    }
-
-    return result;
-  }, [activeServices, filters]);
+    return () => clearTimeout(timer);
+  }, [filters]);
 
   const handleFilterChange = <K extends keyof FilterState>(
     key: K,
@@ -119,22 +127,34 @@ export function AllServices({ activeServices }: AllServicesProps) {
           onFilterChange={handleFilterChange}
           onReset={handleResetFilters}
           locations={locations}
-          totalResults={filteredServices.length}
+          totalResults={services.length}
         />
 
-       
+        {/* Preview Skeleton Toggle */}
+        <div className="flex items-center justify-end gap-3 text-xs text-muted-foreground font-sans">
+          <button
+            type="button"
+            onClick={() => setSimulateLoading((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-pure-alabaster hover:bg-soft-pearl text-deep-ink transition-colors cursor-pointer select-none"
+          >
+            <Loader2 className="size-3 text-rosewood" strokeWidth={1.5} />
+            <span>
+              {simulateLoading ? "Show real cards" : "Preview loading skeletons"}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Service Cards Grid / Skeleton / Empty State */}
-      {simulateLoading ? (
+      {isLoading || simulateLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, idx) => (
             <ServiceCardSkeleton key={idx} />
           ))}
         </div>
-      ) : filteredServices.length > 0 ? (
+      ) : services.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredServices.map((service) => (
+          {services.map((service) => (
             <ServiceCard key={service._id} service={toCardService(service)} />
           ))}
         </div>

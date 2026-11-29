@@ -29,7 +29,7 @@ export async function FeaturedServices() {
 
   try {
     const res = await apiFetch<ApiResponse<IWeddingService[]>>(
-      "/service?isActive=true&status=approved",
+      "/service?limit=6&isActive=true&status=approved",
       { cache: "no-store" }
     );
     services = res.data ?? [];
@@ -37,9 +37,6 @@ export async function FeaturedServices() {
     services = [];
   }
 
-  const featured = services
-    .filter((s) => s.isActive === true && s.status === "approved")
-    .slice(0, 6);
 
   return (
     <MotionSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -61,9 +58,9 @@ export async function FeaturedServices() {
         }
       />
 
-      {featured.length > 0 ? (
+      {services.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featured.map((service) => (
+          {services.map((service) => (
             <ServiceCard key={service._id} service={toCardService(service)} />
           ))}
         </div>
