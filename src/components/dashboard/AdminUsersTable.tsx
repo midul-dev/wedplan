@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Search, Ban, CheckCircle2, ShieldAlert } from "lucide-react";
 import {
   Table,
@@ -23,19 +24,23 @@ import { toast } from "@/components/ui/sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { MOCK_USERS } from "@/data/mockData";
-import type { UserProfile } from "@/types/wedding";
+import { apiFetch } from "@/lib/fetcher";
+import type { UserProfile, UserRole } from "@/types/wedding";
 
 interface UserWithStatus extends UserProfile {
   isBlocked?: boolean;
 }
 
-export function AdminUsersTable() {
-  const [users, setUsers] = useState<UserWithStatus[]>(() =>
-    MOCK_USERS.map((u) => ({ ...u, isBlocked: false }))
-  );
+interface AdminUsersTableProps {
+  users?: UserWithStatus[];
+}
+
+export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTableProps) {
+  const router = useRouter();
+  const [users, setUsers] = useState<UserWithStatus[]>(initialUsers);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const filteredUsers = useMemo(() => {
@@ -46,30 +51,83 @@ export function AdminUsersTable() {
         u.email.toLowerCase().includes(search.toLowerCase());
 
       const matchRole =
-        roleFilter === "all" || u.role.toLowerCase() === roleFilter.toLowerCase();
+        roleFilter === "all" ||
+        (u.role || "").toLowerCase() === roleFilter.toLowerCase();
 
       return matchSearch && matchRole;
     });
   }, [users, search, roleFilter]);
 
-  const toggleBlockStatus = (id: string, currentBlocked: boolean, name: string) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, isBlocked: !currentBlocked } : u))
-    );
-    const msg = currentBlocked
-      ? `Account for ${name} has been unblocked.`
-      : `Account for ${name} has been blocked and suspended from the directory.`;
+  const showFeedback = (msg: string) => {
     setFeedback(msg);
-    if (currentBlocked) {
-      toast.success("User Unblocked", { description: msg });
-    } else {
-      toast.error("User Blocked", { description: msg });
-    }
     setTimeout(() => setFeedback(null), 3500);
   };
 
+  const toggleBlockStatus = async (
+    id: string,
+    currentBlocked: boolean,
+    name: string
+  ) => {
+    setUpdatingId(id);
+    try {
+      await apiFetch(`/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isBlocked: !currentBlocked }),
+      });
+
+      setUsers((prev) =>
+        prev.map((u) => (u.id === id ? { ...u, isBlocked: !currentBlocked } : u))
+      );
+      const msg = currentBlocked
+        ? `Account for ${name} has been unblocked.`
+        : `Account for ${name} has been blocked.`;
+      showFeedback(msg);
+
+      if (currentBlocked) {
+        toast.success("User unblocked", { description: msg });
+      } else {
+        toast.error("User blocked", { description: msg });
+      }
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update user status"
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleRoleChange = async (
+    id: string,
+    newRole: UserRole,
+    name: string
+  ) => {
+    setUpdatingId(id);
+    try {
+      await apiFetch(`/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ role: newRole }),
+      });
+
+      setUsers((prev) =>
+        prev.map((u) => (u.id === id ? { ...u, role: newRole } : u))
+      );
+      const msg = `${name}'s role updated to ${newRole}.`;
+      showFeedback(msg);
+      toast.success("Role updated", { description: msg });
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update user role"
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const getInitials = (name: string) => {
-    return name
+    return (name || "U")
       .split(" ")
       .map((p) => p[0])
       .slice(0, 2)
@@ -81,34 +139,35 @@ export function AdminUsersTable() {
     <div className="space-y-4">
       {/* Feedback Banner */}
       {feedback && (
-        <div className="p-3 bg-zinc-100 text-deep-ink border border-zinc-200 rounded-xl text-xs flex items-center gap-2">
-          <CheckCircle2 className="size-4 shrink-0 text-botanical-sage" />
+        <div className="p-3 bg-soft-pearl text-deep-ink border border-border rounded-xl text-xs flex items-center gap-2">
+          <CheckCircle2 className="size-4 shrink-0 text-botanical-sage" strokeWidth={1.5} />
           <span>{feedback}</span>
         </div>
       )}
 
       {/* Top Search & Filter Toolbar */}
-      <div className="p-4 bg-pure-alabaster border border-zinc-200 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
-        {/* Search by Name/Email */}
+      <div className="p-4 bg-pure-alabaster border border-border rounded-xl flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none" />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none"
+            strokeWidth={1.5}
+          />
           <Input
             type="text"
-            placeholder="Search by name or email..."
+            placeholder="Search by name or email"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-10 rounded-xl bg-white border-zinc-200 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
+            className="pl-9 h-9 rounded-lg bg-pure-alabaster border-border text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
           />
         </div>
 
-        {/* Role Filter Select */}
         <div className="w-full sm:w-48">
           <Select value={roleFilter} onValueChange={(val) => setRoleFilter(val || "all")}>
-            <SelectTrigger className="w-full h-10 rounded-xl bg-white border-zinc-200 text-sm font-sans">
-              <SelectValue placeholder="All Roles" />
+            <SelectTrigger className="w-full h-9 rounded-lg bg-pure-alabaster border-border text-sm font-sans">
+              <SelectValue placeholder="All roles" />
             </SelectTrigger>
-            <SelectContent className="bg-white border border-zinc-200 rounded-xl shadow-lg">
-              <SelectItem value="all">All Roles</SelectItem>
+            <SelectContent className="bg-pure-alabaster border border-border rounded-xl">
+              <SelectItem value="all">All roles</SelectItem>
               <SelectItem value="customer">Customer</SelectItem>
               <SelectItem value="vendor">Vendor</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>
@@ -121,58 +180,64 @@ export function AdminUsersTable() {
       {filteredUsers.length === 0 ? (
         <EmptyState
           icon={ShieldAlert}
-          title="No Users Match"
+          title="No users match"
           description="Try broadening your search keyword or resetting the role filter."
         />
       ) : (
-        <div className="rounded-2xl border border-zinc-200 bg-pure-alabaster overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-pure-alabaster overflow-hidden">
           <Table>
-            <TableHeader className="bg-soft-pearl/80">
-              <TableRow className="border-b border-zinc-200 hover:bg-transparent">
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 pl-6">
-                  User Details
+            <TableHeader className="bg-soft-pearl">
+              <TableRow className="border-b border-border hover:bg-transparent">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 pl-6">
+                  User details
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Platform Role
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Platform role
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Subscription Tier
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Subscription tier
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Account Status
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Account status
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 text-right pr-6">
-                  Account Control
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 text-right pr-6">
+                  Account control
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredUsers.map((u) => {
                 const isBlocked = Boolean(u.isBlocked);
+                const isRowUpdating = updatingId === u.id;
 
                 return (
                   <TableRow
                     key={u.id}
-                    className="border-b border-zinc-100 hover:bg-soft-pearl/30 transition-colors"
+                    className="border-b border-border hover:bg-soft-pearl/40 transition-colors"
                   >
                     {/* User Identity */}
                     <TableCell className="py-4 pl-6">
                       <div className="flex items-center gap-3">
-                        <Avatar className="size-9 border border-zinc-200">
-                          {u.avatar && <AvatarImage src={u.avatar} alt={u.name} />}
-                          <AvatarFallback className="bg-rose-50 text-rosewood text-xs font-serif font-bold">
+                        <Avatar className="size-9 border border-border">
+                          {(u.avatar || u.image) && (
+                            <AvatarImage
+                              src={(u.avatar || u.image) as string}
+                              alt={u.name}
+                            />
+                          )}
+                          <AvatarFallback className="bg-rose-50 text-rosewood text-xs font-serif font-medium">
                             {getInitials(u.name)}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-serif font-semibold text-sm text-deep-ink leading-tight">
+                          <p className="font-serif font-medium text-sm text-deep-ink leading-tight">
                             {u.name}
                           </p>
-                          <p className="text-xs text-zinc-500 font-sans mt-0.5">
+                          <p className="text-xs text-muted-foreground font-sans mt-0.5">
                             {u.email}
                           </p>
                           {u.businessName && (
-                            <span className="text-[10px] text-zinc-400 font-sans">
+                            <span className="text-[11px] text-muted-foreground font-sans">
                               {u.businessName}
                             </span>
                           )}
@@ -185,69 +250,91 @@ export function AdminUsersTable() {
                       <StatusBadge
                         status={u.role}
                         showDot={false}
-                        className="uppercase text-[10px] font-semibold"
+                        className="capitalize text-xs font-medium"
                       />
                     </TableCell>
 
                     {/* Subscription Tier */}
-                    <TableCell className="py-4 text-xs font-sans text-zinc-600">
+                    <TableCell className="py-4 text-xs font-sans text-muted-foreground">
                       {u.role === "vendor" ? (
                         u.vendorTier === "premium" ? (
-                          <span className="font-semibold text-champagne-amber">
+                          <span className="font-medium text-champagne-amber">
                             Premium Plan ($49/mo)
                           </span>
                         ) : (
-                          <span className="text-zinc-500">Free Tier (Max 3)</span>
+                          <span>Free Tier (Max 3)</span>
                         )
                       ) : (
-                        <span className="text-zinc-400">—</span>
+                        <span>—</span>
                       )}
                     </TableCell>
 
                     {/* Account Status Badge */}
                     <TableCell className="py-4">
                       {isBlocked ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/80">
                           <span className="size-1.5 rounded-full bg-rose-600" />
                           Blocked
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-botanical-sage border border-emerald-200">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-botanical-sage border border-emerald-200/80">
                           <span className="size-1.5 rounded-full bg-botanical-sage" />
                           Active
                         </span>
                       )}
                     </TableCell>
 
-                    {/* Block / Unblock Action Button */}
+                    {/* Role Change Select + Block / Unblock Action Button */}
                     <TableCell className="py-4 text-right pr-6">
                       {u.role === "admin" ? (
-                        <span className="text-[11px] text-zinc-400 italic">
-                          Protected Admin
+                        <span className="text-xs text-muted-foreground">
+                          Protected admin
                         </span>
                       ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => toggleBlockStatus(u.id, isBlocked, u.name)}
-                          className={
-                            isBlocked
-                              ? "h-8 px-3 text-xs font-medium border-emerald-300 text-botanical-sage hover:bg-emerald-50 cursor-pointer"
-                              : "h-8 px-3 text-xs font-medium border-rose-300 text-rose-700 hover:bg-rose-50 cursor-pointer"
-                          }
-                        >
-                          {isBlocked ? (
-                            <>
-                              <CheckCircle2 className="size-3.5 mr-1 text-botanical-sage" />
-                              Unblock User
-                            </>
-                          ) : (
-                            <>
-                              <Ban className="size-3.5 mr-1 text-rose-600" />
-                              Block User
-                            </>
-                          )}
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <Select
+                            value={u.role}
+                            disabled={isRowUpdating}
+                            onValueChange={(val) => {
+                              if (val && val !== u.role) {
+                                handleRoleChange(u.id, val as UserRole, u.name);
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="w-28 h-8 rounded-lg bg-pure-alabaster border-border text-xs font-sans capitalize">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-pure-alabaster border border-border rounded-xl">
+                              <SelectItem value="customer">Customer</SelectItem>
+                              <SelectItem value="vendor">Vendor</SelectItem>
+                              <SelectItem value="admin">Admin</SelectItem>
+                            </SelectContent>
+                          </Select>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={isRowUpdating}
+                            onClick={() => toggleBlockStatus(u.id, isBlocked, u.name)}
+                            className={
+                              isBlocked
+                                ? "h-8 px-3 text-xs font-medium border-emerald-300 text-botanical-sage hover:bg-emerald-50 rounded-lg cursor-pointer"
+                                : "h-8 px-3 text-xs font-medium border-rose-300 text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer"
+                            }
+                          >
+                            {isBlocked ? (
+                              <>
+                                <CheckCircle2 className="size-3.5 mr-1 text-botanical-sage" strokeWidth={1.5} />
+                                Unblock
+                              </>
+                            ) : (
+                              <>
+                                <Ban className="size-3.5 mr-1 text-rose-600" strokeWidth={1.5} />
+                                Block
+                              </>
+                            )}
+                          </Button>
+                        </div>
                       )}
                     </TableCell>
                   </TableRow>

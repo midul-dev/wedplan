@@ -1,5 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   Users,
   Store,
@@ -11,13 +13,40 @@ import {
 } from "lucide-react";
 import { StatCard } from "@/components/shared/StatCard";
 import { AdminServicesTable } from "@/components/dashboard/AdminServicesTable";
-import { MOCK_USERS, MOCK_SERVICES, MOCK_TRANSACTIONS } from "@/data/mockData";
+import { MOCK_TRANSACTIONS } from "@/data/mockData";
+import { auth } from "@/lib/auth";
+import { apiFetch } from "@/lib/fetcher";
+import type { ApiResponse, IUser, IWeddingService } from "@/types/wedding";
 
-export default function AdminOverviewPage() {
-  const adminUser = MOCK_USERS[3];
-  const vendors = MOCK_USERS.filter((u) => u.role === "vendor");
-  const customers = MOCK_USERS.filter((u) => u.role === "customer");
-  const pendingServices = MOCK_SERVICES.filter((s) => s.status === "pending");
+export default async function AdminOverviewPage() {
+  const [session, usersRes, servicesRes] = await Promise.all([
+    auth.api.getSession({ headers: await headers() }),
+    apiFetch<ApiResponse<IUser[]>>("/users", { cache: "no-store" }).catch(() => ({
+      success: false,
+      data: [] as IUser[],
+    })),
+    apiFetch<ApiResponse<IWeddingService[]>>("/service", {
+      cache: "no-store",
+    }).catch(() => ({
+      success: false,
+      data: [] as IWeddingService[],
+    })),
+  ]);
+
+  if (!session?.user) {
+    redirect("/sign-in");
+  }
+
+  const users = usersRes.data ?? [];
+  const services = servicesRes.data ?? [];
+
+  const vendors = users.filter((u) => u.role === "vendor");
+  const freeVendors = vendors.filter((u) => u.vendorTier !== "premium").length;
+  const premiumVendors = vendors.filter((u) => u.vendorTier === "premium").length;
+  const customers = users.filter((u) => u.role === "customer");
+  const pendingServices = services.filter(
+    (s) => (s.status ?? "pending") === "pending"
+  );
 
   return (
     <div className="space-y-8">
@@ -28,7 +57,7 @@ export default function AdminOverviewPage() {
             Platform administration
           </p>
           <h1 className="font-serif text-2xl sm:text-3xl font-medium text-deep-ink tracking-tight">
-            Director overview — {adminUser.name}
+            Director overview — {session.user.name}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground font-sans">
             Monitor platform metrics, curate pending artisan listings, and manage system users.
@@ -47,30 +76,30 @@ export default function AdminOverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard
           label="Total Users"
-          value={MOCK_USERS.length}
+          value={users.length}
           description="Registered accounts"
           icon={Users}
         />
         <StatCard
           label="Vendors"
           value={vendors.length}
-          description="1 Free, 1 Premium"
+          description={`${freeVendors} Free, ${premiumVendors} Premium`}
           icon={Store}
         />
         <StatCard
-          label="Couples"
+          label="Customers"
           value={customers.length}
           description="Planning clients"
           icon={Heart}
         />
         <StatCard
           label="Total Services"
-          value={MOCK_SERVICES.length}
+          value={services.length}
           description="Across 6 categories"
           icon={FolderKanban}
         />
         <StatCard
-          label="Pending Queue"
+          label="Pending Services"
           value={pendingServices.length}
           trend={{ value: "Action Required", isPositive: false }}
           description="Awaiting moderation"
@@ -89,23 +118,27 @@ export default function AdminOverviewPage() {
       <div className="space-y-4 pt-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-serif text-xl font-semibold text-deep-ink tracking-tight">
-              Service Moderation Queue
+            <h2 className="font-serif text-xl font-medium text-deep-ink tracking-tight">
+              Service moderation queue
             </h2>
-            <p className="text-xs text-zinc-500 font-sans mt-0.5">
+            <p className="text-xs text-muted-foreground font-sans mt-0.5">
               Review and approve pending wedding vendor package submissions
             </p>
           </div>
           <Link
             href="/dashboard/admin/services"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-rosewood hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-rosewood hover:underline tabular-nums"
           >
-            <span>Manage All Services ({MOCK_SERVICES.length})</span>
-            <ArrowRight className="size-3.5" />
+            <span>Manage all services ({services.length})</span>
+            <ArrowRight className="size-3.5" strokeWidth={1.5} />
           </Link>
         </div>
 
-        <AdminServicesTable initialStatusFilter="pending" limit={5} />
+        <AdminServicesTable
+          services={services}
+          initialStatusFilter="pending"
+          limit={5}
+        />
       </div>
     </div>
   );

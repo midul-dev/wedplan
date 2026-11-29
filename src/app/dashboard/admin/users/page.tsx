@@ -1,27 +1,46 @@
 import React from "react";
 import { AdminUsersTable } from "@/components/dashboard/AdminUsersTable";
+import { apiFetch } from "@/lib/fetcher";
+import type { ApiResponse, UserProfile } from "@/types/wedding";
 
 export const metadata = {
   title: "Manage Users — Admin Portal",
-  description: "View, filter, and moderate platform customer, vendor, and administrator accounts.",
+  description:
+    "View, filter, and moderate platform customer, vendor, and administrator accounts.",
 };
 
-export default function AdminUsersPage() {
+type UserDoc = UserProfile & { _id?: string; isBlocked?: boolean };
+
+export default async function AdminUsersPage() {
+  let users: (UserProfile & { isBlocked?: boolean })[] = [];
+
+  try {
+    const res = await apiFetch<ApiResponse<UserDoc[]>>("/users", {
+      cache: "no-store",
+    });
+    users = (res.data ?? []).map((u) => ({
+      ...u,
+      id: u._id || u.id,
+      isBlocked: Boolean(u.isBlocked),
+    }));
+  } catch {
+    users = [];
+  }
+
   return (
     <div className="space-y-6">
-      <div className="pb-6 border-b border-zinc-200 space-y-1">
-        <p className="text-xs uppercase tracking-wider font-semibold text-rosewood">
-          User Moderation
-        </p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-deep-ink tracking-tight">
-          Platform User Accounts
+      <div className="pb-6 border-b border-border space-y-1">
+        <p className="text-xs font-medium text-rosewood">User moderation</p>
+        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-deep-ink tracking-tight">
+          Platform user accounts
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 font-sans">
-          Manage registered couples, verified wedding vendors, and staff administrator permissions.
+        <p className="text-xs sm:text-sm text-muted-foreground font-sans">
+          Manage registered couples, wedding vendors, and administrator
+          permissions.
         </p>
       </div>
 
-      <AdminUsersTable />
+      <AdminUsersTable users={users} />
     </div>
   );
 }
