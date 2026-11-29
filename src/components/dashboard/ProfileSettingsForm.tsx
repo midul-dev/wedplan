@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { IUser } from "@/types/wedding";
 import { authClient } from "@/lib/auth-client";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import { resolveProfileImage } from "@/lib/utils";
 
 interface ProfileSettingsFormProps {
@@ -54,7 +54,7 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
         {
           onSuccess: async () => {
             if (user?.id) {
-              await apiFetch(`/users/${user.id}`, {
+              await authApiFetch(`/users/${user.id}`, {
                 method: "PATCH",
                 body: JSON.stringify({
                   name,

@@ -24,7 +24,7 @@ import { toast } from "@/components/ui/sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import { resolveProfileImage } from "@/lib/utils";
 import type { UserProfile, UserRole } from "@/types/wedding";
 
@@ -71,7 +71,7 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
   ) => {
     setUpdatingId(id);
     try {
-      await apiFetch(`/users/${id}`, {
+      await authApiFetch(`/users/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ isBlocked: !currentBlocked }),
       });
@@ -106,7 +106,7 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
   ) => {
     setUpdatingId(id);
     try {
-      await apiFetch(`/users/${id}`, {
+      await authApiFetch(`/users/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ role: newRole }),
       });

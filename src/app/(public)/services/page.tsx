@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import { ServiceCardSkeleton } from "@/components/shared/ServiceCardSkeleton";
 import { AllServices } from "@/app/(public)/services/_components/allServices";
-import { apiFetch } from "@/lib/fetcher";
+import { apiFetch } from "@/lib/apis/public-api";
 import type { ApiResponse, IWeddingService } from "@/types/wedding";
 
 export const metadata = {

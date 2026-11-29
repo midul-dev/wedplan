@@ -27,7 +27,7 @@ import {
   WeddingService,
 } from "@/types/wedding";
 import { cn } from "@/lib/utils";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 
@@ -151,7 +151,7 @@ export function AddServiceForm({
     };
 
     try {
-      const res = await apiFetch<ApiResponse<WeddingService>>("/service", {
+      const res = await authApiFetch<ApiResponse<WeddingService>>("/service", {
         method: "POST",
         body: JSON.stringify(serviceData),
       });

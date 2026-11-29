@@ -21,7 +21,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { EditServiceDialog } from "@/components/dashboard/EditServiceDialog";
 import { DeleteServiceDialog } from "@/components/dashboard/DeleteServiceDialog";
 import { cn } from "@/lib/utils";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import type { IWeddingService } from "@/types/wedding";
 
 interface VendorServicesTableProps {
@@ -51,7 +51,7 @@ export function VendorServicesTable({ services }: VendorServicesTableProps) {
 
   const handleToggle = async (id: string, nextState: boolean) => {
     try {
-      await apiFetch(`/service/${id}`, {
+      await authApiFetch(`/service/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ isActive: nextState }),
       });

@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import type { IWeddingService, ServiceStatus } from "@/types/wedding";
 
 interface AdminServicesTableProps {
@@ -83,7 +83,7 @@ export function AdminServicesTable({
     title: string
   ) => {
     try {
-      await apiFetch(`/service/${id}/status`, {
+      await authApiFetch(`/service/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: newStatus }),
       });
@@ -111,7 +111,7 @@ export function AdminServicesTable({
 
   const handleDelete = async (id: string, title: string) => {
     try {
-      await apiFetch(`/service/${id}`, { method: "DELETE" });
+      await authApiFetch(`/service/${id}`, { method: "DELETE" });
 
       setServices((prev) => prev.filter((s) => s._id !== id));
       const msg = `Service "${title}" has been deleted from the directory.`;

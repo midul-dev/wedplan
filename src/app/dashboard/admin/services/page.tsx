@@ -1,6 +1,6 @@
 import React from "react";
 import { AdminServicesTable } from "@/components/dashboard/AdminServicesTable";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import type { ApiResponse, IWeddingService } from "@/types/wedding";
 
 export const metadata = {
@@ -13,7 +13,7 @@ export default async function AdminServicesPage() {
   let services: IWeddingService[] = [];
 
   try {
-    const res = await apiFetch<ApiResponse<IWeddingService[]>>("/service", {
+    const res = await serverAuthFetch<ApiResponse<IWeddingService[]>>("/service", {
       cache: "no-store",
     });
     services = res.data ?? [];

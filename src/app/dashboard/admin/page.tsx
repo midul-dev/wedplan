@@ -15,17 +15,17 @@ import { StatCard } from "@/components/shared/StatCard";
 import { AdminServicesTable } from "@/components/dashboard/AdminServicesTable";
 import { MOCK_TRANSACTIONS } from "@/data/mockData";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import type { ApiResponse, IUser, IWeddingService } from "@/types/wedding";
 
 export default async function AdminOverviewPage() {
   const [session, usersRes, servicesRes] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
-    apiFetch<ApiResponse<IUser[]>>("/users", { cache: "no-store" }).catch(() => ({
+    serverAuthFetch<ApiResponse<IUser[]>>("/users", { cache: "no-store" }).catch(() => ({
       success: false,
       data: [] as IUser[],
     })),
-    apiFetch<ApiResponse<IWeddingService[]>>("/service", {
+    serverAuthFetch<ApiResponse<IWeddingService[]>>("/service", {
       cache: "no-store",
     }).catch(() => ({
       success: false,

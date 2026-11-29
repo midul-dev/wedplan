@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { BookingsTable } from "@/components/dashboard/BookingsTable";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, BookingRequest } from "@/types/wedding";
 
@@ -29,7 +29,7 @@ export default async function CustomerBookingsPage() {
   let bookings: BookingRequest[] = [];
 
   try {
-    const res = await apiFetch<ApiResponse<BookingDoc[]>>(
+    const res = await serverAuthFetch<ApiResponse<BookingDoc[]>>(
       `/bookings?customerId=${session.user.id}`,
       { cache: "no-store" }
     );

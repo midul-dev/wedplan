@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import type { BookingRequest } from "@/types/wedding";
 
 interface VendorBookingRequestsTableProps {
@@ -37,7 +37,7 @@ export function VendorBookingRequestsTable({
   const handleAction = async (id: string, action: "accepted" | "rejected") => {
     setUpdatingId(id);
     try {
-      await apiFetch(`/bookings/${id}`, {
+      await authApiFetch(`/bookings/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ status: action }),
       });

@@ -1,7 +1,7 @@
 import React from "react";
 import { AdminUsersTable } from "@/components/dashboard/AdminUsersTable";
-import { apiFetch } from "@/lib/fetcher";
 import type { ApiResponse, UserProfile } from "@/types/wedding";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 
 export const metadata = {
   title: "Manage Users — Admin Portal",
@@ -15,7 +15,7 @@ export default async function AdminUsersPage() {
   let users: (UserProfile & { isBlocked?: boolean })[] = [];
 
   try {
-    const res = await apiFetch<ApiResponse<UserDoc[]>>("/users", {
+    const res = await serverAuthFetch<ApiResponse<UserDoc[]>>("/users", {
       cache: "no-store",
     });
     users = (res.data ?? []).map((u) => ({

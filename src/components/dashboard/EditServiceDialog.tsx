@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import {
   SERVICE_CATEGORIES,
   type IWeddingService,
@@ -47,7 +47,7 @@ const updatedService = {...updatedData, price: Number(formData.get("price")) as 
 console.log(updatedService)
     setIsSaving(true);
     try {
-      await apiFetch(`/service/${service._id}`, {
+      await authApiFetch(`/service/${service._id}`, {
         method: "PUT",
         body: JSON.stringify(updatedService),
       });

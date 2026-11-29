@@ -18,7 +18,7 @@ import { toast } from "@/components/ui/sonner";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { cn } from "@/lib/utils";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import type { BookingRequest } from "@/types/wedding";
 
 interface BookingsTableProps {
@@ -40,7 +40,7 @@ export function BookingsTable({
 
   const handleCancelBooking = async (id: string) => {
     try {
-      await apiFetch(`/bookings/${id}`, {
+      await authApiFetch(`/bookings/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ status: "cancelled" }),
       });

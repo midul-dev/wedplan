@@ -58,17 +58,28 @@ export interface ServicePackage {
 }
 
 export interface WeddingService {
+  id?: string;
+  _id?: string;
+  slug?: string;
   title: string;
   category: ServiceCategory;
   vendorId: string;
   vendorName: string;
-  vendorEmail: string;
+  vendorEmail?: string;
   vendorImage?: string;
+  vendorAvatar?: string;
+  vendorTier?: VendorTier;
   price: number;
   priceUnit: string;
   location: string;
-  images: string;
+  image?: string;
+  featuredImage?: string;
+  images: string | string[];
   description: string;
+  shortDescription?: string;
+  amenities?: string[];
+  rating?: number;
+  reviewCount?: number;
   status: ServiceStatus;
   capacity?: string;
   packages?: ServicePackage[];
@@ -82,7 +93,7 @@ export interface IWeddingService {
   category: ServiceCategory;
   vendorId: string;
   vendorName: string;
-  vendorEmail: string;
+  vendorEmail?: string;
   vendorImage?: string;
   price: number;
   priceUnit: string;

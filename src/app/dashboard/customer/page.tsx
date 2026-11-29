@@ -14,7 +14,7 @@ import { BookingsTable } from "@/components/dashboard/BookingsTable";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import type { ApiResponse, BookingRequest } from "@/types/wedding";
 
 type BookingDoc = BookingRequest & { _id?: string };
@@ -31,7 +31,7 @@ export default async function CustomerOverviewPage() {
   let bookings: BookingRequest[] = [];
 
   try {
-    const res = await apiFetch<ApiResponse<BookingDoc[]>>(
+    const res = await serverAuthFetch<ApiResponse<BookingDoc[]>>(
       `/bookings?customerId=${session.user.id}`,
       { cache: "no-store" }
     );

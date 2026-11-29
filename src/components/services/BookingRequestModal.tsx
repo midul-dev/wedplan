@@ -18,7 +18,7 @@ import { toast } from "@/components/ui/sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/lib/auth-client";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import type { ApiResponse, WeddingService } from "@/types/wedding";
 
 interface BookingRequestModalProps {
@@ -85,7 +85,7 @@ export function BookingRequestModal({
 
     setIsSubmitting(true);
     try {
-      const res = await apiFetch<ApiResponse<unknown>>("/bookings", {
+      const res = await authApiFetch<ApiResponse<unknown>>("/bookings", {
         method: "POST",
         body: JSON.stringify(bookingPayload),
       });

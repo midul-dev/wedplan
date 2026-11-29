@@ -16,7 +16,7 @@ import { VendorInfoCard } from "@/components/services/VendorInfoCard";
 import { BookingRequestModal } from "@/components/services/BookingRequestModal";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/fetcher";
+import { apiFetch } from "@/lib/apis/public-api";
 import { cn } from "@/lib/utils";
 import type {
   ApiResponse,

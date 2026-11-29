@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { VendorBookingRequestsTable } from "@/components/dashboard/VendorBookingRequestsTable";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import type { ApiResponse, BookingRequest } from "@/types/wedding";
 
 export const metadata = {
@@ -26,7 +26,7 @@ export default async function VendorBookingsPage() {
   let bookings: BookingRequest[] = [];
 
   try {
-    const res = await apiFetch<ApiResponse<BookingDoc[]>>(
+    const res = await serverAuthFetch<ApiResponse<BookingDoc[]>>(
       `/bookings?vendorId=${session.user.id}`,
       { cache: "no-store" }
     );

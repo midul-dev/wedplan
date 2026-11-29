@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import { ApiResponse, IUser, IWeddingService } from "@/types/wedding";
 
 export const metadata = {
@@ -26,7 +26,7 @@ export default async function VendorServicesPage() {
 
   const user: IUser = session.user;
 
-  const res = await apiFetch<ApiResponse<IWeddingService[]>>(
+  const res = await serverAuthFetch<ApiResponse<IWeddingService[]>>(
     `/service?vendorId=${user.id}`,
     { cache: "no-store" }
   );

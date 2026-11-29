@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
-import { apiFetch } from "@/lib/fetcher";
+import { authApiFetch } from "@/lib/apis/client-api";
 import type { IWeddingService } from "@/types/wedding";
 
 interface DeleteServiceDialogProps {
@@ -32,7 +32,7 @@ export function DeleteServiceDialog({
 
     setIsDeleting(true);
     try {
-      await apiFetch(`/service/${service._id}`, {
+      await authApiFetch(`/service/${service._id}`, {
         method: "DELETE",
       });
 

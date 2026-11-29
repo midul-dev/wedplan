@@ -7,7 +7,7 @@ import { VendorBookingRequestsTable } from "@/components/dashboard/VendorBooking
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { auth } from "@/lib/auth";
-import { apiFetch } from "@/lib/fetcher";
+import { serverAuthFetch } from "@/lib/apis/server-api";
 import type {
   ApiResponse,
   BookingRequest,
@@ -29,11 +29,11 @@ export default async function VendorOverviewPage() {
   const vendorUser: IUser = session.user;
 
   const [servicesRes, bookingsRes] = await Promise.all([
-    apiFetch<ApiResponse<IWeddingService[]>>(
+    serverAuthFetch<ApiResponse<IWeddingService[]>>(
       `/service?vendorId=${vendorUser.id}`,
       { cache: "no-store" }
     ).catch(() => ({ success: false, data: [] as IWeddingService[] })),
-    apiFetch<ApiResponse<BookingDoc[]>>(
+    serverAuthFetch<ApiResponse<BookingDoc[]>>(
       `/bookings?vendorId=${vendorUser.id}`,
       { cache: "no-store" }
     ).catch(() => ({ success: false, data: [] as BookingDoc[] })),
