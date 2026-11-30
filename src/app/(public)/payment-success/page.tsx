@@ -1,16 +1,65 @@
 import React from "react";
 import Link from "next/link";
-import { CheckCircle2, Sparkles, Plus, ArrowRight, ShieldCheck, FileText } from "lucide-react";
+import {
+  CheckCircle2,
+  Sparkles,
+  Plus,
+  ArrowRight,
+  ShieldCheck,
+  FileText,
+  AlertCircle,
+} from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { cn } from "@/lib/utils";
+import { serverAuthFetch } from "@/lib/apis/server-api";
+import { ApiResponse } from "@/types/wedding";
 
 export const metadata = {
   title: "Payment Confirmed — WedPlan",
   description: "Your Premium Vendor subscription is confirmed and activated.",
 };
 
-export default function PaymentSuccessPage() {
+interface VerifiedSessionData {
+  sessionId: string;
+  paymentStatus: string;
+  amount: number;
+  currency: string;
+  plan: string;
+  paymentType?: string;
+}
+
+export default async function PaymentSuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  const { session_id: sessionId } = await searchParams;
+
+  let verified: VerifiedSessionData | null = null;
+  let verifyError: string | null = null;
+
+  if (sessionId) {
+    try {
+      const res = await serverAuthFetch<
+        ApiResponse<VerifiedSessionData> & { message?: string }
+      >(
+        `/payments/verify-session?session_id=${encodeURIComponent(sessionId)}`,
+        { cache: "no-store" }
+      );
+      if (res.success && res.data) {
+        verified = res.data;
+      } else {
+        verifyError = res.message || "Could not verify payment session.";
+      }
+    } catch (error) {
+      verifyError =
+        error instanceof Error
+          ? error.message
+          : "Unable to verify Stripe session.";
+    }
+  }
+
   const benefits = [
     {
       title: "Unlimited Service Listings",
@@ -30,26 +79,51 @@ export default function PaymentSuccessPage() {
     },
   ];
 
+  const displayAmount = verified
+    ? `$${verified.amount.toFixed(2)} ${verified.currency}`
+    : "$49.00 USD";
+  const displaySessionId = verified?.sessionId || sessionId || "Pending";
+  const displayInterval = "One-time payment (Lifetime access)";
+
   return (
     <div className="min-h-[80vh] bg-soft-pearl py-12 sm:py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
       <div className="w-full max-w-xl mx-auto">
         <div className="bg-pure-alabaster border border-zinc-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8 text-center sm:text-left">
           {/* Top Status Icon & Heading */}
           <div className="text-center space-y-4">
-            <div className="mx-auto inline-flex size-16 sm:size-18 items-center justify-center rounded-full bg-emerald-50 text-botanical-sage ring-8 ring-emerald-50/60 shadow-xs">
-              <CheckCircle2 className="size-9 stroke-[2.2] text-botanical-sage" />
+            <div
+              className={cn(
+                "mx-auto inline-flex size-16 sm:size-18 items-center justify-center rounded-full ring-8 shadow-xs",
+                verifyError
+                  ? "bg-amber-50 text-champagne-amber ring-amber-50/60"
+                  : "bg-emerald-50 text-botanical-sage ring-emerald-50/60"
+              )}
+            >
+              {verifyError ? (
+                <AlertCircle className="size-9 stroke-[2.2] text-champagne-amber" />
+              ) : (
+                <CheckCircle2 className="size-9 stroke-[2.2] text-botanical-sage" />
+              )}
             </div>
 
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/70 text-botanical-sage text-xs font-semibold tracking-wide">
                 <ShieldCheck className="size-3.5" />
-                <span>Stripe Verified Transaction</span>
+                <span>
+                  {verifyError
+                    ? "Verification Pending"
+                    : "Stripe Verified Transaction"}
+                </span>
               </div>
               <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-deep-ink tracking-tight">
-                Payment Confirmed & Premium Activated
+                {verifyError
+                  ? "Payment Received — Verification Pending"
+                  : "Payment Confirmed & Premium Activated"}
               </h1>
               <p className="text-xs sm:text-sm text-zinc-600 font-sans max-w-md mx-auto leading-relaxed">
-                Thank you for elevating your studio. Your payment was processed safely and your Premium Vendor privileges are now live across the platform.
+                {verifyError
+                  ? verifyError
+                  : "Thank you for elevating your studio. Your payment was processed safely and your Premium Vendor privileges are now live across the platform."}
               </p>
             </div>
           </div>
@@ -60,25 +134,33 @@ export default function PaymentSuccessPage() {
               <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
                 Receipt Overview
               </span>
-              <StatusBadge status="paid" />
+              <StatusBadge status={verifyError ? "pending" : "paid"} />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-zinc-500 block">Plan Upgraded</span>
-                <span className="font-semibold text-deep-ink">Premium Vendor (Annual)</span>
+                <span className="font-semibold text-deep-ink">
+                  Premium Vendor (Lifetime)
+                </span>
               </div>
               <div>
                 <span className="text-zinc-500 block">Amount Processed</span>
-                <span className="font-semibold text-deep-ink">$490.00 USD</span>
+                <span className="font-semibold text-deep-ink">
+                  {displayAmount}
+                </span>
               </div>
               <div>
                 <span className="text-zinc-500 block">Stripe Session ID</span>
-                <span className="font-mono text-zinc-700 text-[11px]">cs_live_wed_8813a7</span>
+                <span className="font-mono text-zinc-700 text-[11px] break-all">
+                  {displaySessionId}
+                </span>
               </div>
               <div>
                 <span className="text-zinc-500 block">Billing Interval</span>
-                <span className="font-medium text-deep-ink">Renews annually (Cancel anytime)</span>
+                <span className="font-medium text-deep-ink">
+                  {displayInterval}
+                </span>
               </div>
             </div>
           </div>
@@ -128,13 +210,13 @@ export default function PaymentSuccessPage() {
             </Link>
 
             <Link
-              href="/dashboard/vendor"
+              href="/dashboard/vendor/subscription"
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 "flex-1 border-zinc-300 hover:bg-soft-pearl text-deep-ink rounded-xl h-11 text-xs sm:text-sm font-medium"
               )}
             >
-              Go to Dashboard
+              View Billing & Plan
               <ArrowRight className="size-4 ml-2" />
             </Link>
           </div>
@@ -142,7 +224,10 @@ export default function PaymentSuccessPage() {
           {/* Security reassurance */}
           <p className="text-[11px] text-center text-zinc-500 flex items-center justify-center gap-1.5 pt-1">
             <FileText className="size-3.5 text-zinc-400" />
-            <span>A PDF tax invoice and receipt have been dispatched to your email address.</span>
+            <span>
+              Your Stripe invoice and receipt are available in your Subscription
+              Ledger.
+            </span>
           </p>
         </div>
       </div>

@@ -26,11 +26,11 @@ export interface IUser {
   avatar?: string;
   avatarUrl?: string | null;
   logo?: string | null;
-  vendorTier?: VendorTier;
+  vendorTier?: VendorTier | string;
   phone?: string;
   location?: string;
   bio?: string;
-  businessName?: string;
+  businessName?: string | null;
   createdAt?: string | Date;
 }
 
@@ -39,7 +39,7 @@ export interface UserProfile extends IUser {
   phone?: string;
   location?: string;
   bio?: string;
-  businessName?: string;
+  businessName?: string | null;
   isVerified?: boolean;
   createdAt: string;
 }
@@ -68,7 +68,7 @@ export interface WeddingService {
   vendorEmail?: string;
   vendorImage?: string;
   vendorAvatar?: string;
-  vendorTier?: VendorTier;
+  vendorTier?: VendorTier | string;
   price: number;
   priceUnit: string;
   location: string;

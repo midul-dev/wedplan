@@ -40,7 +40,13 @@ export default async function VendorOverviewPage() {
   ]);
 
   const services: IWeddingService[] = servicesRes.data ?? [];
-  const activeService = services.filter((s) => s.isActive === true) && services.filter((s) => s.status === "approved")
+  const activeService = services.filter(
+    (s) => s.isActive === true && s.status === "approved"
+  );
+  const isPremium = vendorUser.vendorTier === "premium";
+  const slotDescription = isPremium
+    ? `Unlimited slots (${services.length} used)`
+    : `${services.length} of 3 slots used`;
 
   const bookings: BookingRequest[] = (bookingsRes.data ?? []).map((b) => ({
     ...b,
@@ -108,8 +114,8 @@ export default async function VendorOverviewPage() {
         />
         <StatCard
           label="Current Subscription Plan"
-          value={vendorUser.vendorTier === "premium" ? "Premium" : "Free Plan"}
-          description="3 of 3 slots used"
+          value={isPremium ? "Premium" : "Free Plan"}
+          description={slotDescription}
         />
       </div>
 

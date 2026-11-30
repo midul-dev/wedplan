@@ -25,6 +25,11 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
+      vendorTier: {
+        type: "string",
+        defaultValue: "free",
+        input: false,
+      },
     },
   },
   plugins: [

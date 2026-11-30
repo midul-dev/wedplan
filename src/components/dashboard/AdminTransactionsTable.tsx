@@ -13,15 +13,27 @@ import {
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { MOCK_TRANSACTIONS } from "@/data/mockData";
-import type { SubscriptionTransaction } from "@/types/wedding";
+
+export interface AdminTransactionItem {
+  id: string;
+  vendorId: string;
+  vendorName: string;
+  plan: string;
+  paymentType?: string;
+  billingInterval?: string;
+  amount: number;
+  currency: string;
+  stripePaymentIntentId?: string;
+  status: string;
+  createdAt: string;
+}
 
 interface AdminTransactionsTableProps {
-  transactions?: SubscriptionTransaction[];
+  transactions?: AdminTransactionItem[];
 }
 
 export function AdminTransactionsTable({
-  transactions = MOCK_TRANSACTIONS,
+  transactions = [],
 }: AdminTransactionsTableProps) {
   const [search, setSearch] = useState("");
 
@@ -128,7 +140,9 @@ export function AdminTransactionsTable({
                       {tx.plan.replace("_", " ")}
                     </span>
                     <span className="block text-[10px] text-zinc-500 capitalize">
-                      {tx.billingInterval} billing
+                      {tx.paymentType === "one_time" || !tx.billingInterval
+                        ? "One-time payment"
+                        : `${tx.billingInterval} billing`}
                     </span>
                   </TableCell>
 

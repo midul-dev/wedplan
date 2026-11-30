@@ -13,32 +13,46 @@ import {
 } from "lucide-react";
 import { StatCard } from "@/components/shared/StatCard";
 import { AdminServicesTable } from "@/components/dashboard/AdminServicesTable";
-import { MOCK_TRANSACTIONS } from "@/data/mockData";
 import { auth } from "@/lib/auth";
 import { serverAuthFetch } from "@/lib/apis/server-api";
 import type { ApiResponse, IUser, IWeddingService } from "@/types/wedding";
 
+interface TransactionDoc {
+  _id?: string;
+  amount: number;
+  status: string;
+}
+
 export default async function AdminOverviewPage() {
-  const [session, usersRes, servicesRes, pendingQueueRes] = await Promise.all([
-    auth.api.getSession({ headers: await headers() }),
-    serverAuthFetch<ApiResponse<IUser[]>>("/users", { cache: "no-store" }).catch(() => ({
-      success: false,
-      data: [] as IUser[],
-    })),
-    serverAuthFetch<ApiResponse<IWeddingService[]>>("/service", {
-      cache: "no-store",
-    }).catch(() => ({
-      success: false,
-      data: [] as IWeddingService[],
-    })),
-    serverAuthFetch<ApiResponse<IWeddingService[]>>(
-      "/service?status=pending&limit=3",
-      { cache: "no-store" }
-    ).catch(() => ({
-      success: false,
-      data: [] as IWeddingService[],
-    })),
-  ]);
+  const [session, usersRes, servicesRes, pendingQueueRes, transactionsRes] =
+    await Promise.all([
+      auth.api.getSession({ headers: await headers() }),
+      serverAuthFetch<ApiResponse<IUser[]>>("/users", {
+        cache: "no-store",
+      }).catch(() => ({
+        success: false,
+        data: [] as IUser[],
+      })),
+      serverAuthFetch<ApiResponse<IWeddingService[]>>("/service", {
+        cache: "no-store",
+      }).catch(() => ({
+        success: false,
+        data: [] as IWeddingService[],
+      })),
+      serverAuthFetch<ApiResponse<IWeddingService[]>>(
+        "/service?status=pending&limit=3",
+        { cache: "no-store" }
+      ).catch(() => ({
+        success: false,
+        data: [] as IWeddingService[],
+      })),
+      serverAuthFetch<ApiResponse<TransactionDoc[]>>("/payments/transactions", {
+        cache: "no-store",
+      }).catch(() => ({
+        success: false,
+        data: [] as TransactionDoc[],
+      })),
+    ]);
 
   if (!session?.user) {
     redirect("/sign-in");
@@ -47,6 +61,10 @@ export default async function AdminOverviewPage() {
   const users = usersRes.data ?? [];
   const services = servicesRes.data ?? [];
   const pendingQueueServices = pendingQueueRes.data ?? [];
+  const transactions = transactionsRes.data ?? [];
+  const totalRevenue = transactions
+    .filter((t) => t.status === "paid")
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
   const vendors = users.filter((u) => u.role === "vendor");
   const freeVendors = vendors.filter((u) => u.vendorTier !== "premium").length;
@@ -115,8 +133,8 @@ export default async function AdminOverviewPage() {
         />
         <StatCard
           label="Transactions"
-          value={MOCK_TRANSACTIONS.length}
-          trend={{ value: "$539 USD", isPositive: true }}
+          value={transactions.length}
+          trend={{ value: `$${totalRevenue.toFixed(0)} USD`, isPositive: true }}
           description="Stripe ledger"
           icon={Receipt}
         />

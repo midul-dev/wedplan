@@ -36,7 +36,11 @@ interface AddServiceFormProps {
   currentActiveCount?: number;
 }
 
-export function FreeLimitBanner() {
+export function FreeLimitBanner({
+  currentActiveCount = 3,
+}: {
+  currentActiveCount?: number;
+}) {
   return (
     <div className="p-5 bg-amber-50/90 border border-amber-200/90 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
       <div className="flex items-start gap-3.5">
@@ -45,7 +49,7 @@ export function FreeLimitBanner() {
         </div>
         <div className="space-y-1">
           <h4 className="font-serif text-sm font-semibold text-amber-950">
-            Free Vendor Limit Reached (3 of 3 Active Services)
+            Free Vendor Limit Reached ({currentActiveCount} of 3 Services Used)
           </h4>
           <p className="font-sans text-xs text-amber-900/80 leading-relaxed max-w-xl">
             You have reached the maximum allowed services on the Free Vendor
@@ -189,7 +193,9 @@ export function AddServiceForm({
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Free Limit Warning Banner */}
-      {isFreeLimitReached && <FreeLimitBanner />}
+      {isFreeLimitReached && (
+        <FreeLimitBanner currentActiveCount={currentActiveCount} />
+      )}
 
       {isSubmitted && (
         <div className="p-4 bg-emerald-50 text-botanical-sage border border-emerald-200 rounded-2xl text-xs flex items-center gap-2.5">
