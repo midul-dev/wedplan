@@ -2,15 +2,27 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn } from "@/lib/auth-client";
 import { toast } from "@/components/ui/sonner";
+import {
+  buildSignUpUrl,
+  getDefaultDashboardPath,
+  getSafeCallbackUrl,
+} from "@/lib/auth-redirect";
 
-export function SignInForm() {
-  const router = useRouter();
+export function SignInForm({
+  initialCallbackUrl = null,
+}: {
+  initialCallbackUrl?: string | null;
+}) {
+  const searchParams = useSearchParams();
+  const callbackUrl =
+    getSafeCallbackUrl(searchParams.get("callbackUrl")) ||
+    getSafeCallbackUrl(initialCallbackUrl);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -38,17 +50,25 @@ export function SignInForm() {
             const userName = (ctx.data as { user?: { name?: string; role?: string } })?.user?.name || "there";
             const userRole = (ctx.data as { user?: { name?: string; role?: string } })?.user?.role || "customer";
 
+            const targetUrl =
+              callbackUrl ||
+              getSafeCallbackUrl(
+                typeof window !== "undefined"
+                  ? new URLSearchParams(window.location.search).get(
+                      "callbackUrl"
+                    )
+                  : null
+              ) ||
+              getDefaultDashboardPath(userRole);
+
             toast.success(`Welcome back, ${userName}!`, {
-              description: "Signed in successfully. Redirecting to your dashboard...",
+              description:
+                targetUrl !== getDefaultDashboardPath(userRole)
+                  ? "Signed in successfully. Returning to your page..."
+                  : "Signed in successfully. Redirecting to your dashboard...",
             });
 
-            if (userRole === "admin") {
-              router.push("/dashboard/admin");
-            } else if (userRole === "vendor") {
-              router.push("/dashboard/vendor");
-            } else {
-              router.push("/dashboard/customer");
-            }
+            window.location.assign(targetUrl);
           },
           onError: (ctx) => {
             setLoading(false);
@@ -180,7 +200,7 @@ export function SignInForm() {
       <p className="text-center text-xs text-zinc-600 font-sans pt-1">
         Don&apos;t have an account?{" "}
         <Link
-          href="/sign-up"
+          href={buildSignUpUrl(callbackUrl)}
           className="font-medium text-rosewood hover:underline transition-colors"
         >
           Create an account

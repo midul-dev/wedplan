@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, ArrowRight, LayoutDashboard, LogOut } from "lucide-react";
+import { buildSignInUrl, buildSignUpUrl } from "@/lib/auth-redirect";
 import {
   Sheet,
   SheetContent,
@@ -22,6 +24,7 @@ interface MobileNavProps {
 
 export function MobileNav({ user, onLogout }: MobileNavProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   const dashboardLink =
     user?.role === "vendor"
@@ -136,7 +139,7 @@ export function MobileNav({ user, onLogout }: MobileNavProps) {
           ) : (
             <div className="flex flex-col gap-2.5">
               <Link
-                href="/sign-in"
+                href={pathname && pathname !== "/" ? buildSignInUrl(pathname) : "/sign-in"}
                 onClick={() => setOpen(false)}
                 className={cn(
                   buttonVariants({ variant: "outline" }),
@@ -146,7 +149,7 @@ export function MobileNav({ user, onLogout }: MobileNavProps) {
                 Sign In
               </Link>
               <Link
-                href="/sign-up"
+                href={pathname && pathname !== "/" ? buildSignUpUrl(pathname) : "/sign-up"}
                 onClick={() => setOpen(false)}
                 className={cn(
                   buttonVariants({ variant: "default" }),

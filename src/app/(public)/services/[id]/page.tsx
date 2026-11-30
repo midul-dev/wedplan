@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import {
   MapPin,
@@ -14,9 +14,9 @@ import {
 import { ServiceGallery } from "@/components/services/ServiceGallery";
 import { VendorInfoCard } from "@/components/services/VendorInfoCard";
 import { BookingRequestModal } from "@/components/services/BookingRequestModal";
-import { RedirectToSignIn } from "@/components/auth/RedirectToSignIn";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
+import { buildSignInUrl } from "@/lib/auth-redirect";
 import { cn } from "@/lib/utils";
 import type {
   ApiResponse,
@@ -51,7 +51,7 @@ export default async function ServiceDetailPage({
 
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) {
-    return <RedirectToSignIn />;
+    redirect(buildSignInUrl(`/services/${id}`));
   }
 
   const serviceRes = await serverAuthFetch<ApiResponse<DetailService>>(
@@ -296,7 +296,7 @@ export default async function ServiceDetailPage({
                 ) : (
                   <div className="space-y-2">
                     <Link
-                      href="/sign-in"
+                      href={buildSignInUrl(`/services/${id}`)}
                       className={cn(
                         buttonVariants({ variant: "default" }),
                         "w-full bg-rosewood hover:bg-rosewood-hover text-pure-alabaster rounded-lg h-10 text-sm font-medium"

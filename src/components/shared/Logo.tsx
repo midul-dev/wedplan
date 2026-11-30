@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -13,44 +14,23 @@ export function Logo({
   className,
   href = "/",
   size = "md",
-  withWordmark = true,
 }: LogoProps) {
-  const sizeStyles = {
-    sm: {
-      box: "size-7 text-sm rounded-md",
-      text: "text-base",
-    },
-    md: {
-      box: "size-8 text-base rounded-lg",
-      text: "text-lg",
-    },
-    lg: {
-      box: "size-10 text-xl rounded-lg",
-      text: "text-2xl",
-    },
+  const heightClass = {
+    sm: "h-8 w-auto",
+    md: "h-10 w-auto",
+    lg: "h-12 w-auto",
   }[size];
 
   const content = (
-    <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <div
-        className={cn(
-          "flex items-center justify-center bg-rosewood text-pure-alabaster font-serif font-medium",
-          sizeStyles.box
-        )}
-        aria-hidden="true"
-      >
-        W
-      </div>
-      {withWordmark && (
-        <span
-          className={cn(
-            "font-serif font-semibold tracking-tight text-deep-ink leading-none",
-            sizeStyles.text
-          )}
-        >
-          WedPlan
-        </span>
-      )}
+    <div className={cn("inline-flex items-center select-none", className)}>
+      <Image
+        src="/logo.png"
+        alt="WedPlan — Your Complete Wedding Partner"
+        width={180}
+        height={84}
+        priority
+        className={cn(heightClass, "object-contain rounded-md")}
+      />
     </div>
   );
 

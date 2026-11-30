@@ -1,7 +1,8 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/DashboardShell";
+import { RedirectToSignIn } from "@/components/auth/RedirectToSignIn";
 import { auth } from "@/lib/auth";
 import { getDashboardPathByRole, resolveProfileImage } from "@/lib/utils";
 import type { IUser } from "@/types/wedding";
@@ -22,7 +23,11 @@ export default async function AdminDashboardLayout({
   });
 
   if (!session?.user) {
-    redirect("/sign-in");
+    return (
+      <Suspense fallback={null}>
+        <RedirectToSignIn />
+      </Suspense>
+    );
   }
 
   if (session.user.role !== "admin") {

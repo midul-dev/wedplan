@@ -2,16 +2,28 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Upload, User, Store, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { signUp } from "@/lib/auth-client";
+import {
+  buildSignInUrl,
+  getDefaultDashboardPath,
+  getSafeCallbackUrl,
+} from "@/lib/auth-redirect";
 
-export function SignUpForm() {
-  const router = useRouter();
+export function SignUpForm({
+  initialCallbackUrl = null,
+}: {
+  initialCallbackUrl?: string | null;
+}) {
+  const searchParams = useSearchParams();
+  const callbackUrl =
+    getSafeCallbackUrl(searchParams.get("callbackUrl")) ||
+    getSafeCallbackUrl(initialCallbackUrl);
   const [role, setRole] = useState<"customer" | "vendor">("customer");
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
@@ -123,12 +135,26 @@ export function SignUpForm() {
           },
           onSuccess: () => {
             setLoading(false);
+            const targetUrl =
+              callbackUrl ||
+              getSafeCallbackUrl(
+                typeof window !== "undefined"
+                  ? new URLSearchParams(window.location.search).get(
+                      "callbackUrl"
+                    )
+                  : null
+              ) ||
+              getDefaultDashboardPath(role);
+
             toast.success("Account created successfully!", {
-              description: `Welcome to WedPlan! Redirecting to your ${
-                role === "vendor" ? "vendor" : "customer"
-              } dashboard...`,
+              description:
+                targetUrl !== getDefaultDashboardPath(role)
+                  ? "Welcome to WedPlan! Returning to your page..."
+                  : `Welcome to WedPlan! Redirecting to your ${
+                      role === "vendor" ? "vendor" : "customer"
+                    } dashboard...`,
             });
-            router.push(role === "vendor" ? "/dashboard/vendor" : "/dashboard/customer");
+            window.location.assign(targetUrl);
           },
           onError: (ctx) => {
             setLoading(false);
@@ -394,7 +420,7 @@ export function SignUpForm() {
       <p className="text-center text-xs text-zinc-600 font-sans pt-1">
         Already have an account?{" "}
         <Link
-          href="/sign-in"
+          href={buildSignInUrl(callbackUrl)}
           className="font-medium text-rosewood hover:underline transition-colors"
         >
           Sign in

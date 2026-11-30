@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, MapPin, CheckCircle2 } from "lucide-react";
+import { buildSignInUrl } from "@/lib/auth-redirect";
 import {
   Dialog,
   DialogContent,
@@ -62,7 +63,13 @@ export function BookingRequestModal({
     if (!user) {
       toast.error("Please sign in with a Customer account to book.");
       setOpen(false);
-      router.push("/sign-in");
+      router.push(
+        buildSignInUrl(
+          typeof window !== "undefined"
+            ? `${window.location.pathname}${window.location.search}`
+            : "/"
+        )
+      );
       return;
     }
 

@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { buildSignInUrl } from "@/lib/auth-redirect";
 
 export function RedirectToSignIn() {
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    router.replace("/sign-in");
-  }, [router]);
+    const query = typeof window !== "undefined" ? window.location.search : "";
+    const currentUrl = `${pathname}${query}`;
+    router.replace(buildSignInUrl(currentUrl));
+  }, [pathname, router]);
 
   return null;
 }

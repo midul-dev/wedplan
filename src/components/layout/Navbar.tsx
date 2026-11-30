@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MOCK_USERS } from "@/data/mockData";
 import { type UserProfile } from "@/types/wedding";
 import { cn } from "@/lib/utils";
+import { buildSignInUrl, buildSignUpUrl } from "@/lib/auth-redirect";
 import { useSession } from "@/lib/auth-client";
 import { User } from "lucide-react";
 
@@ -91,13 +92,13 @@ export function Navbar({ mockUser = false }: NavbarProps) {
           ) : (
             <div className="hidden sm:flex items-center gap-4">
               <Link
-                href="/sign-in"
+                href={pathname && pathname !== "/" ? buildSignInUrl(pathname) : "/sign-in"}
                 className="text-sm font-medium text-muted-foreground hover:text-deep-ink transition-colors"
               >
                 Sign in
               </Link>
               <Link
-                href="/sign-up"
+                href={pathname && pathname !== "/" ? buildSignUpUrl(pathname) : "/sign-up"}
                 className={cn(
                   buttonVariants({ variant: "default", size: "sm" }),
                   "bg-rosewood hover:bg-rosewood-hover text-pure-alabaster rounded-lg h-9 px-4 text-sm font-medium transition-colors"
