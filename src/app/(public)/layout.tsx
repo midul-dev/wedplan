@@ -8,12 +8,12 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-screen bg-pure-alabaster">
+    <div className="flex flex-col min-h-screen bg-pure-alabaster overflow-x-clip">
       {/* Global Public Navbar with Static Preview Toggle */}
       <Navbar />
 
       {/* Main Page Canvas */}
-      <main className="flex-1 w-full">{children}</main>
+      <main className="flex-1 w-full min-w-0">{children}</main>
 
       {/* Global Editorial Footer */}
       <Footer />

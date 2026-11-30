@@ -35,7 +35,7 @@ export function StatCard({
       </div>
 
       <div className="mt-3 space-y-1.5">
-        <div className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-deep-ink tabular-nums">
+        <div className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-deep-ink tabular-nums">
           {value}
         </div>
 

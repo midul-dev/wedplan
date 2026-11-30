@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import { SearchX, RotateCcw, Loader2 } from "lucide-react";
+import { SearchX, RotateCcw } from "lucide-react";
 import { ServiceCard } from "@/components/shared/ServiceCard";
 import { ServiceCardSkeleton } from "@/components/shared/ServiceCardSkeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -46,7 +46,6 @@ export function AllServices({ activeServices: initialServices }: AllServicesProp
     sortBy: "featured",
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [simulateLoading, setSimulateLoading] = useState(false);
   const isFirstRender = useRef(true);
 
   const locations = useMemo(() => {
@@ -119,55 +118,40 @@ export function AllServices({ activeServices: initialServices }: AllServicesProp
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 w-full flex-1 space-y-8">
       {/* Filter Toolbar */}
-      <div className="space-y-3">
-        <ServiceFilterBar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onReset={handleResetFilters}
-          locations={locations}
-          totalResults={services.length}
-        />
-
-        {/* Preview Skeleton Toggle */}
-        <div className="flex items-center justify-end gap-3 text-xs text-muted-foreground font-sans">
-          <button
-            type="button"
-            onClick={() => setSimulateLoading((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-pure-alabaster hover:bg-soft-pearl text-deep-ink transition-colors cursor-pointer select-none"
-          >
-            <Loader2 className="size-3 text-rosewood" strokeWidth={1.5} />
-            <span>
-              {simulateLoading ? "Show real cards" : "Preview loading skeletons"}
-            </span>
-          </button>
-        </div>
-      </div>
+      <ServiceFilterBar
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onReset={handleResetFilters}
+        locations={locations}
+        totalResults={services.length}
+      />
 
       {/* Service Cards Grid / Skeleton / Empty State */}
-      {isLoading || simulateLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {Array.from({ length: 6 }).map((_, idx) => (
             <ServiceCardSkeleton key={idx} />
           ))}
         </div>
       ) : services.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service) => (
             <ServiceCard key={service._id} service={toCardService(service)} />
           ))}
         </div>
       ) : (
-        <div className="py-8">
+        <div className="py-12">
           <EmptyState
             icon={SearchX}
             title="No wedding services found"
             description="No services matched your current filters. Try refining your keyword, selecting another category, or resetting your filters."
+            className="bg-[#F7F6F3] border-[#E4E4E7]"
             action={
               <Button
                 onClick={handleResetFilters}
-                className="bg-rosewood hover:bg-rosewood-hover text-pure-alabaster rounded-lg h-10 px-5 text-sm font-medium transition-colors"
+                className="bg-[#881337] hover:bg-[#6f102d] text-white rounded-lg h-10 px-5 text-sm font-medium transition-colors duration-200 cursor-pointer"
               >
                 <RotateCcw className="size-3.5 mr-2" strokeWidth={1.5} />
                 Reset all filters

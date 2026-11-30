@@ -19,8 +19,9 @@ export default async function SignUpPage({
 
   return (
     <AuthShell
-      title="Create Your Account"
-      subtitle="Join WedPlan to discover premier wedding artisans or manage your wedding services."
+      eyebrow="Join WedPlan"
+      title="Create your account"
+      subtitle="Connect with premier wedding artisans or showcase your studio services."
     >
       <Suspense fallback={null}>
         <SignUpForm initialCallbackUrl={safeCallbackUrl} />

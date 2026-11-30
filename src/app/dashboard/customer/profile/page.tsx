@@ -19,21 +19,19 @@ export default async function CustomerProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="pb-6 border-b border-zinc-200 space-y-1">
-        <p className="text-xs uppercase tracking-wider font-semibold text-rosewood">
-          Account Preferences
+    <div className="max-w-3xl space-y-6">
+      <div className="pb-6 border-b border-[#E4E4E7] space-y-1">
+        <p className="font-sans text-xs font-medium text-[#881337]">
+          Account preferences
         </p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-deep-ink tracking-tight">
-          Profile Settings
+        <h1 className="font-serif text-3xl font-semibold text-[#18181B] tracking-tight">
+          Profile settings
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 font-sans">
-          Manage your personal details, celebration location, and contact information.
+        <p className="text-sm text-[#52525B] font-sans">
+          Manage your personal details and profile photo.
         </p>
       </div>
 
-      {/* Form */}
       <ProfileSettingsForm user={session.user} />
     </div>
   );

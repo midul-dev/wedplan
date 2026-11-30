@@ -75,7 +75,7 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2.5 p-1 rounded-full hover:bg-zinc-100 transition-colors focus:outline-hidden cursor-pointer">
+      <DropdownMenuTrigger className="flex items-center gap-2.5 p-1 min-h-[44px] rounded-full hover:bg-zinc-100 transition-colors focus:outline-hidden cursor-pointer">
         <Avatar className="size-9 border border-zinc-200">
           {profileImage && (
             <AvatarImage

@@ -116,27 +116,27 @@ export function VendorBookingRequestsTable({
         </div>
       )}
 
-      <div className="rounded-2xl border border-zinc-200 bg-pure-alabaster overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-pure-alabaster overflow-hidden">
         <Table>
-          <TableHeader className="bg-soft-pearl/80">
-            <TableRow className="border-b border-zinc-200 hover:bg-transparent">
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 pl-6">
+          <TableHeader className="bg-soft-pearl">
+            <TableRow className="border-b border-border hover:bg-transparent">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5 pl-6">
                 Customer
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                Service Requested
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                Service requested
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                Event Date & Location
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                Event date & location
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                Client Notes
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                Client notes
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                 Status
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 text-right pr-6">
-                Decision Actions
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5 text-right pr-6">
+                Decision actions
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -152,7 +152,7 @@ export function VendorBookingRequestsTable({
                   {/* Customer Information */}
                   <TableCell className="py-4 pl-6">
                     <div>
-                      <p className="font-serif font-semibold text-sm text-deep-ink">
+                      <p className="font-sans font-medium text-sm text-deep-ink">
                         {req.customerName}
                       </p>
                       <p className="text-[11px] text-zinc-500 font-sans">
@@ -168,7 +168,7 @@ export function VendorBookingRequestsTable({
 
                   {/* Service Name */}
                   <TableCell className="py-4">
-                    <p className="font-serif font-medium text-xs text-deep-ink max-w-[160px] truncate">
+                    <p className="font-sans font-medium text-xs text-deep-ink max-w-[160px] truncate">
                       {req.serviceName}
                     </p>
                     <span className="text-[10px] text-zinc-500 font-sans">

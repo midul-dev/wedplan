@@ -24,39 +24,48 @@ export function VendorInfoCard({ service }: VendorInfoCardProps) {
   const vendorAvatarSrc = resolveProfileImage(undefined, service);
 
   return (
-    <div className="p-5 bg-soft-pearl border border-zinc-200/90 rounded-2xl space-y-4">
+    <div className="p-5 bg-[#F7F6F3] border border-[#E4E4E7] rounded-xl space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Avatar className="size-12 border border-zinc-200">
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar className="size-11 border border-[#E4E4E7] shrink-0">
             {vendorAvatarSrc && (
               <AvatarImage src={vendorAvatarSrc} alt={service.vendorName} />
             )}
-            <AvatarFallback className="bg-rose-50 text-rosewood text-sm font-serif font-bold">
+            <AvatarFallback className="bg-[#FFFFFF] text-[#881337] text-sm font-sans font-semibold">
               {getInitials(service.vendorName)}
             </AvatarFallback>
           </Avatar>
-          <div>
-            <h4 className="font-serif text-base font-semibold text-deep-ink leading-tight">
+          <div className="min-w-0">
+            <h4 className="font-serif text-lg font-semibold tracking-tight text-[#18181B] leading-tight truncate">
               {service.vendorName}
             </h4>
-            <p className="text-xs text-zinc-500 font-sans mt-0.5">
-              Curated Service Vendor
+            <p className="text-xs text-[#52525B] font-sans mt-0.5">
+              Verified studio partner
             </p>
           </div>
         </div>
 
         {isPremium && (
-          <StatusBadge status="Premium" showDot={false} className="py-0.5 px-2 text-[10px]" />
+          <StatusBadge
+            status="Premium"
+            showDot={false}
+            className="shrink-0 py-0.5 px-2 text-[11px]"
+          />
         )}
       </div>
 
-      <div className="pt-3 border-t border-zinc-200/70 space-y-2 text-xs text-zinc-600">
-        <div className="flex items-center gap-2">
-          <Mail className="size-3.5 text-zinc-400 shrink-0" />
-          <span className="truncate">contact@{service.vendorName.toLowerCase().split(" ")[0]}.wedplan.com</span>
-        </div>
+      <div className="pt-3 border-t border-[#E4E4E7] space-y-2 text-xs text-[#52525B]">
+        {service.vendorEmail && (
+          <div className="flex items-center gap-2 min-w-0">
+            <Mail
+              className="size-4 text-[#52525B] shrink-0"
+              strokeWidth={1.5}
+            />
+            <span className="truncate">{service.vendorEmail}</span>
+          </div>
+        )}
         <div className="flex items-center gap-2 text-botanical-sage font-medium">
-          <CheckCircle2 className="size-3.5 shrink-0" />
+          <CheckCircle2 className="size-4 shrink-0" strokeWidth={1.5} />
           <span>Verified WedPlan Partner</span>
         </div>
       </div>

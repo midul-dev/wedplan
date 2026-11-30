@@ -75,14 +75,14 @@ export default async function AdminTransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="pb-6 border-b border-zinc-200 space-y-1">
-        <p className="text-xs uppercase tracking-wider font-semibold text-rosewood">
-          Financial Records
+      <div className="pb-6 border-b border-border space-y-1">
+        <p className="text-xs font-medium text-rosewood">
+          Financial records
         </p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-deep-ink tracking-tight">
-          Vendor Transactions Ledger
+        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-deep-ink tracking-tight">
+          Vendor transactions ledger
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 font-sans">
+        <p className="text-xs sm:text-sm text-muted-foreground font-sans">
           Read-only record of all Stripe vendor upgrade payments, payment IDs,
           and timestamps.
         </p>

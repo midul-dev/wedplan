@@ -259,19 +259,19 @@ export function AdminUsersTable({ users: initialUsers = [] }: AdminUsersTablePro
                               alt={u.name}
                             />
                           )}
-                          <AvatarFallback className="bg-rose-50 text-rosewood text-xs font-serif font-medium">
+                          <AvatarFallback className="bg-rose-50 text-rosewood text-xs font-sans font-medium">
                             {getInitials(u.name)}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <p className="font-serif font-medium text-sm text-deep-ink leading-tight">
+                        <div className="min-w-0">
+                          <p className="font-sans font-medium text-sm text-deep-ink leading-tight truncate max-w-[180px] sm:max-w-[240px]">
                             {u.name}
                           </p>
-                          <p className="text-xs text-muted-foreground font-sans mt-0.5">
+                          <p className="text-xs text-muted-foreground font-sans mt-0.5 truncate max-w-[180px] sm:max-w-[240px]">
                             {u.email}
                           </p>
                           {u.businessName && (
-                            <span className="text-[11px] text-muted-foreground font-sans">
+                            <span className="text-[11px] text-muted-foreground font-sans truncate block max-w-[180px] sm:max-w-[240px]">
                               {u.businessName}
                             </span>
                           )}

@@ -19,16 +19,16 @@ export default async function AdminProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="pb-6 border-b border-border space-y-1">
-        <p className="text-xs font-medium text-rosewood">
+    <div className="max-w-3xl space-y-6">
+      <div className="pb-6 border-b border-[#E4E4E7] space-y-1">
+        <p className="font-sans text-xs font-medium text-[#881337]">
           Account preferences
         </p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-deep-ink tracking-tight">
+        <h1 className="font-serif text-3xl font-semibold text-[#18181B] tracking-tight">
           Profile settings
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground font-sans">
-          Manage your administrator name, profile photo, and contact details.
+        <p className="text-sm text-[#52525B] font-sans">
+          Manage your administrator name and profile photo.
         </p>
       </div>
 

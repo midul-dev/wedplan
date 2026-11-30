@@ -51,17 +51,17 @@ export default async function BrowseServicesPage({
   }
 
   return (
-    <div className="w-full min-h-screen bg-pure-alabaster flex flex-col">
+    <div className="w-full min-h-screen bg-[#FFFFFF] flex flex-col overflow-x-clip">
       {/* 1. Header Band */}
-      <div className="w-full bg-soft-pearl border-b border-border py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
-          <p className="text-xs font-medium text-rosewood">
+      <div className="w-full bg-[#F7F6F3] border-b border-[#E4E4E7] py-14 md:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2.5">
+          <p className="font-sans text-xs font-medium text-[#881337]">
             Wedding directory
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-deep-ink">
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#18181B]">
             Browse wedding services
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground font-sans max-w-2xl leading-relaxed">
+          <p className="font-sans text-sm sm:text-base text-[#52525B] max-w-2xl leading-relaxed">
             Compare private estates, documentary photographers, florists, and
             couture ateliers for your celebration.
           </p>
@@ -71,7 +71,7 @@ export default async function BrowseServicesPage({
       {/* 2. Client Interactive Directory */}
       <Suspense
         fallback={
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 6 }).map((_, idx) => (
               <ServiceCardSkeleton key={idx} />
             ))}

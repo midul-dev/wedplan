@@ -155,15 +155,18 @@ export function AdminServicesTable({
       )}
 
       {/* Top Search & Status Filter Toolbar */}
-      <div className="p-4 bg-pure-alabaster border border-zinc-200 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
+      <div className="p-4 bg-pure-alabaster border border-border rounded-xl flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none" />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none"
+            strokeWidth={1.5}
+          />
           <Input
             type="text"
-            placeholder="Search service title, vendor, or category..."
+            placeholder="Search service title, vendor, or category"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-10 rounded-xl bg-white border-zinc-200 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
+            className="pl-9 h-9 rounded-lg bg-pure-alabaster border-border text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
           />
         </div>
 
@@ -173,12 +176,12 @@ export function AdminServicesTable({
             disabled={isFiltering}
             onValueChange={(val) => setStatusFilter(val || "all")}
           >
-            <SelectTrigger className="w-full h-10 rounded-xl bg-white border-zinc-200 text-sm font-sans">
-              <SelectValue placeholder="All Statuses" />
+            <SelectTrigger className="w-full h-9 rounded-lg bg-pure-alabaster border-border text-sm font-sans">
+              <SelectValue placeholder="All statuses" />
             </SelectTrigger>
-            <SelectContent className="bg-white border border-zinc-200 rounded-xl shadow-lg">
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="pending">Pending Review</SelectItem>
+            <SelectContent className="bg-pure-alabaster border border-border rounded-xl">
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="pending">Pending review</SelectItem>
               <SelectItem value="approved">Approved</SelectItem>
               <SelectItem value="rejected">Rejected</SelectItem>
             </SelectContent>
@@ -189,28 +192,28 @@ export function AdminServicesTable({
       {/* Services Table */}
       {services.length === 0 ? (
         <EmptyState
-          title="No Services Found"
+          title="No services found"
           description="Try modifying your keyword search or switching status filters."
         />
       ) : (
-        <div className="rounded-2xl border border-zinc-200 bg-pure-alabaster overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-pure-alabaster overflow-hidden">
           <Table>
-            <TableHeader className="bg-soft-pearl/80">
-              <TableRow className="border-b border-zinc-200 hover:bg-transparent">
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 pl-6">
-                  Service & Category
+            <TableHeader className="bg-soft-pearl">
+              <TableRow className="border-b border-border hover:bg-transparent">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 pl-6">
+                  Service & category
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                   Vendor
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                   Price
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Approval Status
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Approval status
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 text-right pr-6">
-                  Moderation Controls
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 text-right pr-6">
+                  Moderation controls
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -247,7 +250,7 @@ export function AdminServicesTable({
                         <div className="min-w-0">
                           <Link
                             href={`/services/${service._id}`}
-                            className="font-serif font-semibold text-sm text-deep-ink hover:text-rosewood transition-colors truncate block max-w-[200px]"
+                            className="font-sans font-medium text-sm text-deep-ink hover:text-rosewood transition-colors truncate block max-w-[200px]"
                           >
                             {service.title}
                           </Link>
@@ -264,7 +267,7 @@ export function AdminServicesTable({
                     </TableCell>
 
                     {/* Price */}
-                    <TableCell className="py-4 text-xs font-semibold text-deep-ink">
+                    <TableCell className="py-4 font-sans text-xs font-semibold text-deep-ink tabular-nums">
                       {formattedPrice}
                     </TableCell>
 

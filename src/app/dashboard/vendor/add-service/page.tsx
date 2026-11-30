@@ -39,14 +39,14 @@ export default async function AddServicePage() {
 
   return (
     <div className="space-y-6">
-      <div className="pb-6 border-b border-zinc-200">
-        <p className="text-xs uppercase tracking-wider font-semibold text-rosewood">
-          Create Listing
+      <div className="pb-6 border-b border-border space-y-1">
+        <p className="text-xs font-medium text-rosewood">
+          Create listing
         </p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-deep-ink tracking-tight mt-0.5">
-          Add a New Wedding Service
+        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-deep-ink tracking-tight">
+          Add a new wedding service
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 font-sans mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground font-sans">
           Submit your package details, transparent pricing, and high-resolution
           photography for curation.
           {vendorTier === "free" && (

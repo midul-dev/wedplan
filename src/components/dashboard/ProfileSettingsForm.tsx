@@ -2,7 +2,13 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, CheckCircle2, AlertCircle, Lock, Loader2 } from "lucide-react";
+import {
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  Lock,
+  Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { Input } from "@/components/ui/input";
@@ -19,9 +25,8 @@ interface ProfileSettingsFormProps {
 export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
   const router = useRouter();
   const [businessName, setBusinessName] = useState(user?.businessName || "");
-  const [avatarUrl, setAvatarUrl] = useState(
-    resolveProfileImage(user) || "",
-  );
+  const [avatarUrl, setAvatarUrl] = useState(resolveProfileImage(user) || "");
+  const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -51,7 +56,9 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
           name,
           image: avatarUrl || undefined,
           businessName:
-            user?.role === "vendor" ? businessName.trim() || undefined : undefined,
+            user?.role === "vendor"
+              ? businessName.trim() || undefined
+              : undefined,
         },
         {
           onSuccess: async () => {
@@ -82,7 +89,7 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
               description: err,
             });
           },
-        },
+        }
       );
     } catch (err: unknown) {
       setIsSaving(false);
@@ -119,15 +126,13 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
     formData.append("image", file);
 
     const toastId = toast.loading("Uploading image...");
+    setIsUploading(true);
 
     try {
-      const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=${apiKey}`,
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+        method: "POST",
+        body: formData,
+      });
       const data = await res.json();
       if (data.success) {
         setAvatarUrl(data.data.display_url);
@@ -143,170 +148,197 @@ export function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
             ? error.message
             : "Something went wrong while uploading.",
       });
+    } finally {
+      setIsUploading(false);
     }
   };
 
+  const roleLabel =
+    user?.role === "vendor"
+      ? "Vendor"
+      : user?.role === "admin"
+      ? "Administrator"
+      : "Customer";
+
+  const planLabel =
+    user?.role === "vendor"
+      ? user?.vendorTier === "premium"
+        ? "Premium Vendor (Lifetime)"
+        : "Free Vendor Plan (Max 3 Services)"
+      : user?.role === "admin"
+      ? "Platform Administration"
+      : "Standard Customer Account";
+
   return (
-    <div className="max-w-2xl bg-pure-alabaster border border-zinc-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+    <div className="max-w-3xl space-y-6">
       {isSaved && (
-        <div className="p-3.5 bg-emerald-50 text-botanical-sage border border-emerald-200 rounded-xl text-xs flex items-center gap-2">
-          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+        <div className="p-3.5 bg-emerald-50 text-botanical-sage border border-emerald-200 rounded-lg text-xs flex items-center gap-2">
+          <CheckCircle2
+            className="size-4 shrink-0 text-botanical-sage"
+            strokeWidth={1.5}
+          />
           <span>Profile preferences saved successfully.</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="p-3.5 bg-rose-50 text-rose-800 border border-rose-200 rounded-xl text-xs flex items-center gap-2">
-          <AlertCircle className="size-4 shrink-0 text-rose-600" />
+        <div className="p-3.5 bg-rose-50 text-rose-800 border border-rose-200 rounded-lg text-xs flex items-center gap-2">
+          <AlertCircle
+            className="size-4 shrink-0 text-rose-700"
+            strokeWidth={1.5}
+          />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleUpdateProfile} className="space-y-6">
-        {/* Profile Avatar Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5 p-4 rounded-xl bg-soft-pearl/70 border border-zinc-200/80">
-          <Avatar className="size-18 border-2 border-white shadow-xs">
-            {avatarUrl && (
-              <AvatarImage src={avatarUrl} alt={user?.name || ""} />
-            )}
-            <AvatarFallback className="bg-rose-50 text-rosewood text-lg font-serif font-bold">
-              {getInitials(user?.name || "")}
-            </AvatarFallback>
-          </Avatar>
+        {/* Card 1: Profile Avatar & Upload */}
+        <section className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <Avatar className="size-16 shrink-0 ring-1 ring-[#E4E4E7] bg-[#F7F6F3]">
+                {avatarUrl && (
+                  <AvatarImage src={avatarUrl} alt={user?.name || ""} />
+                )}
+                <AvatarFallback className="bg-[#F7F6F3] text-[#881337] text-lg font-serif font-semibold">
+                  {getInitials(user?.name || "")}
+                </AvatarFallback>
+              </Avatar>
 
-          <div className="space-y-2">
-            <div>
-              <p className="text-sm font-semibold text-deep-ink font-serif">
-                Profile Photo
-              </p>
-              <p className="text-xs text-zinc-500">
-                Recommended 400x400px. JPG, PNG or WebP (max 2MB).
-              </p>
+              <div className="space-y-1">
+                <p className="font-serif text-lg font-semibold tracking-tight text-[#18181B]">
+                  Profile photo
+                </p>
+                <p className="font-sans text-xs text-[#52525B]">
+                  JPG, PNG, or WebP up to 2MB
+                </p>
+              </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-deep-ink hover:bg-zinc-50 cursor-pointer shadow-xs transition-colors">
-              <Upload className="size-3.5 text-zinc-500" />
-              <span>Change Avatar</span>
+            <label className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] hover:bg-[#F7F6F3] hover:border-[#881337] text-xs font-medium text-[#18181B] cursor-pointer transition-colors duration-200 shrink-0">
+              {isUploading ? (
+                <>
+                  <Loader2
+                    className="size-4 animate-spin text-[#881337]"
+                    strokeWidth={1.5}
+                  />
+                  <span>Uploading...</span>
+                </>
+              ) : (
+                <>
+                  <Upload
+                    className="size-4 text-[#52525B]"
+                    strokeWidth={1.5}
+                  />
+                  <span>Upload new photo</span>
+                </>
+              )}
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
+                disabled={isUploading || isSaving}
                 className="sr-only"
               />
             </label>
           </div>
-        </div>
+        </section>
 
-        {/* Editable Fields Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5 text-left">
-            <label className="text-xs font-semibold text-deep-ink">
-              Full Name
-            </label>
-            <Input
-              type="text"
-              name="name"
-              required
-              defaultValue={user?.name || ""}
-              disabled={isSaving}
-              className="rounded-xl bg-white border-zinc-200 h-10 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
-            />
-          </div>
-
-          <div className="space-y-1.5 text-left">
-            <label className="text-xs font-semibold text-deep-ink flex items-center justify-between">
-              <span>Email Address</span>
-              <Lock className="size-3 text-zinc-400" />
-            </label>
-            <Input
-              type="email"
-              disabled
-              value={user?.email || ""}
-              className="rounded-xl bg-zinc-100 border-zinc-200 h-10 text-sm text-zinc-600 cursor-not-allowed"
-            />
-          </div>
-        </div>
-
-        {/* Optional Business Name (Visible for Vendors or Optional) */}
-        {user?.role === "vendor" && (
-          <div className="space-y-1.5 text-left">
-            <label className="text-xs font-semibold text-deep-ink">
-              Business / Studio Name
-            </label>
-            <Input
-              type="text"
-              name="businessName"
-              placeholder="e.g. Velvet & Vine Botanical Florals"
-              value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
-              disabled={isSaving}
-              className="rounded-xl bg-white border-zinc-200 h-10 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
-            />
-          </div>
-        )}
-
-        {/* Read-Only Account Specifications */}
-        <div className="pt-4 border-t border-zinc-200/80 space-y-3">
-          <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-            Account Specifications (Managed by Platform)
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Account Role (Disabled) */}
+        {/* Card 2: Editable Identity & Locked Account Metadata */}
+        <section className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5 text-left">
-              <label className="text-xs font-medium text-zinc-500 flex items-center justify-between">
-                <span>Assigned Role</span>
-                <Lock className="size-3 text-zinc-400" />
+              <label className="text-xs font-medium text-[#18181B]">
+                Full name
               </label>
-              <div className="relative">
-                <Input
-                  type="text"
-                  disabled
-                  value={(user?.role || "customer").toUpperCase()}
-                  className="rounded-xl bg-zinc-100 border-zinc-200 h-10 text-xs font-semibold text-zinc-600 uppercase cursor-not-allowed"
-                />
-              </div>
+              <Input
+                type="text"
+                name="name"
+                required
+                defaultValue={user?.name || ""}
+                disabled={isSaving}
+                className="h-11 rounded-lg bg-[#FFFFFF] border-[#E4E4E7] text-sm text-[#18181B] focus-visible:ring-[#881337]/25 focus-visible:border-[#881337]"
+              />
             </div>
 
-            {/* Subscription Plan (Disabled) */}
-            <div className="space-y-1.5 text-left">
-              <label className="text-xs font-medium text-zinc-500 flex items-center justify-between">
-                <span>Active Subscription Tier</span>
-                <Lock className="size-3 text-zinc-400" />
-              </label>
-              <div className="relative">
+            {user?.role === "vendor" && (
+              <div className="space-y-1.5 text-left">
+                <label className="text-xs font-medium text-[#18181B]">
+                  Business / studio name
+                </label>
                 <Input
                   type="text"
-                  disabled
-                  value={
-                    user?.vendorTier === "premium"
-                      ? "Premium Vendor Plan"
-                      : "Standard Customer Tier"
-                  }
-                  className="rounded-xl bg-zinc-100 border-zinc-200 h-10 text-xs font-semibold text-zinc-600 cursor-not-allowed"
+                  name="businessName"
+                  placeholder="e.g. Velvet & Vine Botanical Florals"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  disabled={isSaving}
+                  className="h-11 rounded-lg bg-[#FFFFFF] border-[#E4E4E7] text-sm text-[#18181B] focus-visible:ring-[#881337]/25 focus-visible:border-[#881337]"
                 />
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Submit Rosewood CTA */}
-        <div className="pt-2">
-          <Button
-            type="submit"
-            disabled={isSaving}
-            className="bg-rosewood hover:bg-rosewood-hover text-white rounded-xl h-10 px-6 text-sm font-medium transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
-          >
-            {isSaving ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="size-4 animate-spin shrink-0" />
-                Saving Changes...
-              </span>
-            ) : (
-              "Save Profile Changes"
             )}
-          </Button>
-        </div>
+          </div>
+
+          {/* Quiet Read-Only Account Metadata */}
+          <div className="pt-5 border-t border-[#E4E4E7] space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="font-sans text-xs font-medium text-[#52525B]">
+                Locked account specifications
+              </p>
+              <Lock className="size-3.5 text-[#52525B]" strokeWidth={1.5} />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-3.5 rounded-lg bg-[#F7F6F3] border border-[#E4E4E7] space-y-1 min-w-0">
+                <span className="block font-sans text-[11px] text-[#52525B]">
+                  Email address
+                </span>
+                <span className="block font-sans text-xs font-medium text-[#18181B] truncate">
+                  {user?.email || "—"}
+                </span>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-[#F7F6F3] border border-[#E4E4E7] space-y-1">
+                <span className="block font-sans text-[11px] text-[#52525B]">
+                  Assigned role
+                </span>
+                <span className="block font-sans text-xs font-medium text-[#18181B]">
+                  {roleLabel}
+                </span>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-[#F7F6F3] border border-[#E4E4E7] space-y-1">
+                <span className="block font-sans text-[11px] text-[#52525B]">
+                  Subscription plan
+                </span>
+                <span className="block font-sans text-xs font-medium text-[#18181B]">
+                  {planLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Save CTA */}
+          <div className="pt-2 flex justify-end">
+            <Button
+              type="submit"
+              disabled={isSaving || isUploading}
+              className="bg-[#881337] hover:bg-[#6f102d] text-white rounded-lg h-11 px-6 text-sm font-medium transition-colors duration-200 disabled:opacity-60 cursor-pointer"
+            >
+              {isSaving ? (
+                <span className="flex items-center gap-2">
+                  <Loader2
+                    className="size-4 animate-spin shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span>Saving changes...</span>
+                </span>
+              ) : (
+                "Save profile changes"
+              )}
+            </Button>
+          </div>
+        </section>
       </form>
     </div>
   );

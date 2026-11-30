@@ -23,8 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { toast } from "@/components/ui/sonner";
-import { MOCK_USERS } from "@/data/mockData";
-import { type UserProfile, type IUser } from "@/types/wedding";
+import { type IUser } from "@/types/wedding";
 import { cn, resolveProfileImage } from "@/lib/utils";
 import { signOut } from "@/lib/auth-client";
 
@@ -216,7 +215,7 @@ export function DashboardSidebar({
                   href={item.href}
                   onClick={onCloseMobile}
                   className={cn(
-                    "flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[13px] transition-colors",
+                    "flex items-center gap-2.5 px-2.5 min-h-[44px] lg:min-h-0 lg:h-9 rounded-lg text-[13px] transition-colors",
                     isActive
                       ? "bg-pure-alabaster text-deep-ink font-medium border border-border"
                       : "text-muted-foreground hover:text-deep-ink hover:bg-accent/60"
@@ -245,7 +244,7 @@ export function DashboardSidebar({
             <Link
               href="/services"
               onClick={onCloseMobile}
-              className="flex items-center gap-2.5 px-2.5 h-9 text-[13px] text-muted-foreground hover:text-deep-ink hover:bg-accent/60 rounded-lg transition-colors"
+              className="flex items-center gap-2.5 px-2.5 min-h-[44px] lg:min-h-0 lg:h-9 text-[13px] text-muted-foreground hover:text-deep-ink hover:bg-accent/60 rounded-lg transition-colors"
             >
               <Search className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
               <span>Browse Services</span>
@@ -253,7 +252,7 @@ export function DashboardSidebar({
             <Link
               href="/"
               onClick={onCloseMobile}
-              className="flex items-center gap-2.5 px-2.5 h-9 text-[13px] text-muted-foreground hover:text-deep-ink hover:bg-accent/60 rounded-lg transition-colors"
+              className="flex items-center gap-2.5 px-2.5 min-h-[44px] lg:min-h-0 lg:h-9 text-[13px] text-muted-foreground hover:text-deep-ink hover:bg-accent/60 rounded-lg transition-colors"
             >
               <ArrowLeft className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
               <span>Back to Home</span>
@@ -268,7 +267,7 @@ export function DashboardSidebar({
           type="button"
           onClick={handleSignOut}
           disabled={isSigningOut}
-          className="w-full flex items-center gap-2.5 px-2.5 h-9 text-[13px] font-medium text-rose-700 hover:bg-rose-50/70 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full flex items-center gap-2.5 px-2.5 min-h-[44px] lg:min-h-0 lg:h-9 text-[13px] font-medium text-rose-700 hover:bg-rose-50/70 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isSigningOut ? (
             <Loader2 className="size-4 animate-spin text-rose-700 shrink-0" strokeWidth={1.5} />

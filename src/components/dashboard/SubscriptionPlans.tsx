@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import {
   Check,
-  Sparkles,
   CreditCard,
   ShieldCheck,
   Loader2,
@@ -83,10 +82,10 @@ export function SubscriptionPlans({
     <div className="space-y-10 max-w-5xl">
       {/* Header */}
       <div className="space-y-1 text-center sm:text-left">
-        <h2 className="font-serif text-2xl font-semibold text-deep-ink tracking-tight">
-          Vendor Membership Tiers
+        <h2 className="font-serif text-2xl font-medium text-deep-ink tracking-tight">
+          Vendor membership tiers
         </h2>
-        <p className="text-xs sm:text-sm text-zinc-600 font-sans">
+        <p className="text-xs sm:text-sm text-muted-foreground font-sans">
           Upgrade once with a single one-time payment for lifetime unlimited
           service listings and verified trust badges.
         </p>
@@ -95,45 +94,45 @@ export function SubscriptionPlans({
       {/* Two Side-by-Side Editorial Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
         {/* FREE PLAN */}
-        <div className="flex flex-col justify-between p-6 sm:p-8 bg-pure-alabaster border border-zinc-200 rounded-2xl shadow-xs space-y-6">
+        <div className="flex flex-col justify-between p-6 sm:p-8 bg-pure-alabaster border border-border rounded-xl space-y-6">
           <div className="space-y-4">
             <div className="space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Starter Tier
+              <span className="text-xs font-medium text-muted-foreground">
+                Starter tier
               </span>
-              <h3 className="font-serif text-2xl font-semibold text-deep-ink">
+              <h3 className="font-serif text-2xl font-medium text-deep-ink">
                 Free Vendor Plan
               </h3>
-              <p className="text-xs text-zinc-600 leading-relaxed font-sans">
+              <p className="text-xs text-muted-foreground leading-relaxed font-sans">
                 Ideal for emerging wedding artisans getting started on WedPlan.
               </p>
             </div>
 
-            <div className="pt-2 flex items-baseline gap-1">
-              <span className="font-serif text-4xl font-bold text-deep-ink">
+            <div className="pt-2 flex items-baseline gap-1 font-sans tabular-nums">
+              <span className="text-3xl font-semibold text-deep-ink">
                 $0
               </span>
-              <span className="text-xs text-zinc-500">/ forever</span>
+              <span className="text-xs text-muted-foreground">/ forever</span>
             </div>
 
-            <ul className="space-y-3 pt-4 border-t border-zinc-100 text-xs text-zinc-700">
+            <ul className="space-y-3 pt-4 border-t border-border text-xs text-deep-ink/85">
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-zinc-400 shrink-0" />
+                <Check className="size-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
                 <span>
-                  Max <strong>3 Active Services</strong>
+                  Max <strong className="font-medium">3 active services</strong>
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-zinc-400 shrink-0" />
-                <span>Basic Inquiry & Booking Management</span>
+                <Check className="size-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
+                <span>Basic inquiry & booking management</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-zinc-400 shrink-0" />
-                <span>Standard Directory Placement</span>
+                <Check className="size-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
+                <span>Standard directory placement</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-zinc-400 shrink-0" />
-                <span>Direct Client Email Correspondence</span>
+                <Check className="size-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
+                <span>Direct client correspondence</span>
               </li>
             </ul>
           </div>
@@ -142,75 +141,63 @@ export function SubscriptionPlans({
             <Button
               variant="outline"
               disabled
-              className="w-full rounded-xl h-11 border-zinc-200 text-zinc-400 font-medium text-xs sm:text-sm bg-zinc-50 cursor-not-allowed"
+              className="w-full rounded-lg h-10 border-border text-muted-foreground font-medium text-sm bg-soft-pearl cursor-not-allowed"
             >
-              {isPremium ? "Included in Premium" : "Current Active Tier"}
+              {isPremium ? "Included in Premium" : "Current active tier"}
             </Button>
           </div>
         </div>
 
         {/* PREMIUM PLAN */}
-        <div className="relative flex flex-col justify-between p-6 sm:p-8 bg-pure-alabaster border-2 border-champagne-amber/70 rounded-2xl shadow-md space-y-6">
-          {/* Top Recommendation Badge */}
-          <div className="absolute -top-3 left-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-amber text-white text-[11px] font-semibold tracking-wide shadow-xs">
-            <Sparkles className="size-3" />
-            <span>
-              {isPremium
-                ? "Active Premium Studio"
-                : "One-Time Lifetime Upgrade"}
-            </span>
-          </div>
-
-          <div className="space-y-4 pt-1">
+        <div className="flex flex-col justify-between p-6 sm:p-8 bg-pure-alabaster border border-rosewood/40 rounded-xl space-y-6">
+          <div className="space-y-4">
             <div className="space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-champagne-amber">
-                Pro & Studio Tier
-              </span>
-              <h3 className="font-serif text-2xl font-semibold text-deep-ink">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-champagne-amber">
+                  Pro & studio tier
+                </span>
+                <StatusBadge
+                  status={isPremium ? "Approved" : "Premium"}
+                  showDot={false}
+                  className="text-[11px]"
+                />
+              </div>
+              <h3 className="font-serif text-2xl font-medium text-deep-ink">
                 Premium Vendor Plan
               </h3>
-              <p className="text-xs text-zinc-600 leading-relaxed font-sans">
-                Pay once and unlock lifetime access for established venues,
-                studios, and artisans.
+              <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+                Pay once for lifetime access across venues, studios, and ateliers.
               </p>
             </div>
 
-            <div className="pt-2 flex items-baseline gap-1.5">
-              <span className="font-serif text-4xl font-bold text-rosewood">
+            <div className="pt-2 flex items-baseline gap-1.5 font-sans tabular-nums">
+              <span className="text-3xl font-semibold text-rosewood">
                 $49
               </span>
-              <span className="text-xs text-zinc-500 font-sans">
+              <span className="text-xs text-muted-foreground font-sans">
                 / one-time payment
               </span>
             </div>
 
-            <ul className="space-y-3 pt-4 border-t border-zinc-100 text-xs text-zinc-700">
+            <ul className="space-y-3 pt-4 border-t border-border text-xs text-deep-ink/85">
               <li className="flex items-center gap-2.5 font-medium text-deep-ink">
-                <div className="flex size-4 items-center justify-center rounded-full bg-amber-100 text-champagne-amber shrink-0">
-                  <Check className="size-3 stroke-[3]" />
-                </div>
-                <span>
-                  <strong>Unlimited Active Services</strong> & Packages
-                </span>
+                <Check className="size-4 text-champagne-amber shrink-0" strokeWidth={1.5} />
+                <span>Unlimited active services & packages</span>
               </li>
               <li className="flex items-center gap-2.5 font-medium text-deep-ink">
-                <div className="flex size-4 items-center justify-center rounded-full bg-amber-100 text-champagne-amber shrink-0">
-                  <Check className="size-3 stroke-[3]" />
-                </div>
-                <span>
-                  <strong>Champagne Amber Premium Vendor Badge</strong>
-                </span>
+                <Check className="size-4 text-champagne-amber shrink-0" strokeWidth={1.5} />
+                <span>Premium vendor badge on listings</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-champagne-amber shrink-0" />
-                <span>Priority Placement in Search & Category Grids</span>
+                <Check className="size-4 text-champagne-amber shrink-0" strokeWidth={1.5} />
+                <span>Priority placement in search & category grids</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-champagne-amber shrink-0" />
-                <span>Featured on Homepage Curated Portfolio</span>
+                <Check className="size-4 text-champagne-amber shrink-0" strokeWidth={1.5} />
+                <span>Featured portfolio eligibility</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="size-4 text-champagne-amber shrink-0" />
+                <Check className="size-4 text-champagne-amber shrink-0" strokeWidth={1.5} />
                 <span>No recurring fees — pay once, keep forever</span>
               </li>
             </ul>
@@ -220,26 +207,26 @@ export function SubscriptionPlans({
             {isPremium ? (
               <Button
                 disabled
-                className="w-full bg-botanical-sage/90 text-white rounded-xl h-11 text-xs sm:text-sm font-medium cursor-not-allowed"
+                className="w-full bg-botanical-sage text-pure-alabaster rounded-lg h-10 text-sm font-medium cursor-not-allowed"
               >
-                <ShieldCheck className="size-4 mr-2" />
-                Current Active Plan (Premium Lifetime)
+                <ShieldCheck className="size-4 mr-2" strokeWidth={1.5} />
+                Current active plan (Premium lifetime)
               </Button>
             ) : (
               <Button
                 onClick={handleUpgrade}
                 disabled={isUpgrading}
-                className="w-full bg-rosewood hover:bg-rosewood-hover text-white rounded-xl h-11 text-xs sm:text-sm font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-70"
+                className="w-full bg-rosewood hover:bg-rosewood-hover text-pure-alabaster rounded-lg h-10 text-sm font-medium transition-colors cursor-pointer disabled:opacity-70"
               >
                 {isUpgrading ? (
                   <>
-                    <Loader2 className="size-4 mr-2 animate-spin" />
+                    <Loader2 className="size-4 mr-2 animate-spin" strokeWidth={1.5} />
                     Redirecting to Stripe...
                   </>
                 ) : (
                   <>
-                    <CreditCard className="size-4 mr-2" />
-                    Upgrade to Premium ($49 One-Time)
+                    <CreditCard className="size-4 mr-2" strokeWidth={1.5} />
+                    Upgrade to Premium ($49 one-time)
                   </>
                 )}
               </Button>
@@ -259,26 +246,26 @@ export function SubscriptionPlans({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-pure-alabaster overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-pure-alabaster overflow-hidden">
           <Table>
-            <TableHeader className="bg-soft-pearl/80">
-              <TableRow className="border-b border-zinc-200 hover:bg-transparent">
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 pl-6">
+            <TableHeader className="bg-soft-pearl">
+              <TableRow className="border-b border-border hover:bg-transparent">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 pl-6">
                   Session ID
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                   Plan
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                   Amount
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Payment Type
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Payment type
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                   Status
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 text-right pr-6">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 text-right pr-6">
                   Date
                 </TableHead>
               </TableRow>

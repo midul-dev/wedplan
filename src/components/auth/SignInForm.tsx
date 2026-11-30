@@ -117,62 +117,58 @@ export function SignInForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Email Field */}
         <div className="space-y-1.5 text-left">
-          <label className="text-xs font-semibold text-deep-ink">
-            Email Address
+          <label className="text-xs font-medium text-[#18181B]">
+            Email address
           </label>
           <Input
             type="email"
             required
             placeholder="you@example.com"
             name="email"
-            disabled={loading}
-            className="rounded-xl bg-white border-zinc-200 h-10 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood disabled:opacity-70"
+            disabled={loading || googleLoading}
+            className="h-11 rounded-lg bg-[#FFFFFF] border-[#E4E4E7] text-sm text-[#18181B] placeholder:text-[#52525B]/60 focus-visible:ring-[#881337]/25 focus-visible:border-[#881337] disabled:opacity-70"
           />
         </div>
 
         {/* Password Field */}
         <div className="space-y-1.5 text-left">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-deep-ink">
-              Password
-            </label>
-            <Link
-              href="#"
-              className="text-xs text-rosewood hover:underline font-medium"
-            >
-              Forgot password?
-            </Link>
-          </div>
+          <label className="text-xs font-medium text-[#18181B]">
+            Password
+          </label>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
               required
               placeholder="••••••••"
               name="password"
-              disabled={loading}
-              className="rounded-xl bg-white border-zinc-200 h-10 text-sm pr-10 focus-visible:ring-rosewood/30 focus-visible:border-rosewood disabled:opacity-70"
+              disabled={loading || googleLoading}
+              className="h-11 rounded-lg bg-[#FFFFFF] border-[#E4E4E7] text-sm text-[#18181B] pr-10 placeholder:text-[#52525B]/60 focus-visible:ring-[#881337]/25 focus-visible:border-[#881337] disabled:opacity-70"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              disabled={loading}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 focus:outline-hidden disabled:opacity-50"
+              disabled={loading || googleLoading}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#18181B] focus:outline-hidden disabled:opacity-50"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              {showPassword ? (
+                <EyeOff className="size-4" strokeWidth={1.5} />
+              ) : (
+                <Eye className="size-4" strokeWidth={1.5} />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Submit Rosewood CTA */}
+        {/* Primary Rosewood Submit */}
         <Button
           type="submit"
           disabled={loading || googleLoading}
-          className="w-full bg-rosewood hover:bg-rosewood-hover text-white rounded-xl h-11 text-sm font-medium transition-colors shadow-xs mt-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full bg-[#881337] hover:bg-[#6f102d] text-white rounded-lg h-11 text-sm font-medium transition-colors duration-200 mt-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">
-              <Loader2 className="size-4 animate-spin shrink-0" />
+              <Loader2 className="size-4 animate-spin shrink-0" strokeWidth={1.5} />
               <span>Signing In...</span>
             </span>
           ) : (
@@ -181,25 +177,25 @@ export function SignInForm({
         </Button>
       </form>
 
-      {/* Subtle Divider */}
-      <div className="relative my-4">
+      {/* Hairline Divider */}
+      <div className="relative my-5">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-zinc-200" />
+          <div className="w-full border-t border-[#E4E4E7]" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-pure-alabaster px-3 text-zinc-400 font-medium">
+        <div className="relative flex justify-center">
+          <span className="bg-[#FFFFFF] px-3 text-xs uppercase tracking-widest text-[#52525B]">
             or continue with
           </span>
         </div>
       </div>
 
-      {/* Google Sign In Button */}
+      {/* Google OAuth Button */}
       <Button
         type="button"
         variant="outline"
         disabled={loading || googleLoading}
         onClick={handleGoogleSignIn}
-        className="w-full h-11 rounded-xl border-zinc-200 text-deep-ink hover:bg-zinc-50 font-medium text-sm flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="w-full h-11 rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] text-[#18181B] hover:bg-[#F7F6F3] font-medium text-sm flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors duration-200"
       >
         {googleLoading ? (
           <>
@@ -232,11 +228,11 @@ export function SignInForm({
       </Button>
 
       {/* Redirect to Sign Up */}
-      <p className="text-center text-xs text-zinc-600 font-sans pt-1">
+      <p className="text-center text-xs text-[#52525B] font-sans pt-1">
         Don&apos;t have an account?{" "}
         <Link
           href={buildSignUpUrl(callbackUrl)}
-          className="font-medium text-rosewood hover:underline transition-colors"
+          className="font-medium text-[#881337] hover:underline transition-colors"
         >
           Create an account
         </Link>

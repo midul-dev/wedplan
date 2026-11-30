@@ -22,7 +22,12 @@ export function Logo({
   }[size];
 
   const content = (
-    <div className={cn("inline-flex items-center select-none", className)}>
+    <div
+      className={cn(
+        "inline-flex items-center select-none font-serif tracking-tight",
+        className
+      )}
+    >
       <Image
         src="/logo.png"
         alt="WedPlan — Your Complete Wedding Partner"

@@ -24,11 +24,11 @@ export function MotionSection({
 
   return (
     <motion.section
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
-      className={cn("w-full py-16", className)}
+      transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+      className={cn("w-full py-16 md:py-24", className)}
       {...props}
     >
       {children}
@@ -52,9 +52,9 @@ export function MotionReveal({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, delay, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.36, delay, ease: EDITORIAL_EASE }}
       className={className}
       {...props}
     >
@@ -72,7 +72,7 @@ interface MotionStaggerGridProps extends HTMLMotionProps<"div"> {
 export function MotionStaggerGrid({
   children,
   className,
-  staggerDelay = 0.05,
+  staggerDelay = 0.04,
   ...props
 }: MotionStaggerGridProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -116,11 +116,11 @@ export function MotionStaggerItem({
         prefersReducedMotion
           ? { hidden: { opacity: 1, y: 0 }, visible: { opacity: 1, y: 0 } }
           : {
-              hidden: { opacity: 0, y: 8 },
+              hidden: { opacity: 0, y: 6 },
               visible: {
                 opacity: 1,
                 y: 0,
-                transition: { duration: 0.36, ease: EDITORIAL_EASE },
+                transition: { duration: 0.3, ease: EDITORIAL_EASE },
               },
             }
       }

@@ -12,7 +12,11 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { buttonVariants } from "@/components/ui/button";
 import { apiFetch } from "@/lib/apis/public-api";
 import { cn } from "@/lib/utils";
-import type { ApiResponse, IWeddingService, WeddingService } from "@/types/wedding";
+import type {
+  ApiResponse,
+  IWeddingService,
+  WeddingService,
+} from "@/types/wedding";
 
 function toCardService(service: IWeddingService): WeddingService {
   const imageUrl =
@@ -41,19 +45,18 @@ export async function FeaturedServices() {
     services = [];
   }
 
-
   return (
-    <MotionSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <MotionSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
       <SectionHeader
         eyebrow="Portfolio"
         title="Featured wedding services"
-        subtitle="Venues, documentary photographers, and bespoke ateliers vetted for your celebration."
+        subtitle="Venues, documentary photographers, and bespoke ateliers vetted for your celebration"
         action={
           <Link
             href="/services"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "rounded-lg h-10 px-4 text-sm font-medium text-deep-ink border-border hover:bg-soft-pearl"
+              "rounded-lg h-10 px-4 text-sm font-medium text-deep-ink border-border hover:bg-soft-pearl transition-colors"
             )}
           >
             <span>Explore all services</span>

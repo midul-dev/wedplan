@@ -66,21 +66,24 @@ export function AdminTransactionsTable({
   return (
     <div className="space-y-4">
       {/* Top Search Toolbar */}
-      <div className="p-4 bg-pure-alabaster border border-zinc-200 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
+      <div className="p-4 bg-pure-alabaster border border-border rounded-xl flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none" />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none"
+            strokeWidth={1.5}
+          />
           <Input
             type="text"
-            placeholder="Search by vendor, plan, or Stripe ID..."
+            placeholder="Search by vendor, plan, or Stripe ID"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-10 rounded-xl bg-white border-zinc-200 text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
+            className="pl-9 h-9 rounded-lg bg-pure-alabaster border-border text-sm focus-visible:ring-rosewood/30 focus-visible:border-rosewood"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500 font-sans">
-          <ShieldCheck className="size-4 text-emerald-600" />
-          <span>Immutable Stripe Ledger (Read-Only)</span>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-sans">
+          <ShieldCheck className="size-4 text-botanical-sage" strokeWidth={1.5} />
+          <span>Immutable Stripe ledger (read-only)</span>
         </div>
       </div>
 
@@ -88,30 +91,30 @@ export function AdminTransactionsTable({
       {filtered.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title="No Transactions Found"
+          title="No transactions found"
           description="No billing records match your search criteria."
         />
       ) : (
-        <div className="rounded-2xl border border-zinc-200 bg-pure-alabaster overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-pure-alabaster overflow-hidden">
           <Table>
-            <TableHeader className="bg-soft-pearl/80">
-              <TableRow className="border-b border-zinc-200 hover:bg-transparent">
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 pl-6">
-                  Vendor Partner
+            <TableHeader className="bg-soft-pearl">
+              <TableRow className="border-b border-border hover:bg-transparent">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 pl-6">
+                  Vendor partner
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Plan Tier
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Plan tier
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Gross Amount
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Gross amount
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Stripe Payment Intent ID
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Stripe payment ID
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                  Payment Status
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                  Payment status
                 </TableHead>
-                <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 text-right pr-6">
+                <TableHead className="font-medium text-deep-ink text-xs py-3.5 text-right pr-6">
                   Timestamp
                 </TableHead>
               </TableRow>
@@ -125,7 +128,7 @@ export function AdminTransactionsTable({
                   {/* Vendor Information */}
                   <TableCell className="py-4 pl-6">
                     <div>
-                      <p className="font-serif font-semibold text-sm text-deep-ink">
+                      <p className="font-sans font-medium text-sm text-deep-ink">
                         {tx.vendorName}
                       </p>
                       <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
@@ -147,7 +150,7 @@ export function AdminTransactionsTable({
                   </TableCell>
 
                   {/* Amount */}
-                  <TableCell className="py-4 text-xs font-bold text-deep-ink">
+                  <TableCell className="py-4 font-sans text-xs font-semibold text-deep-ink tabular-nums">
                     ${tx.amount}.00 {tx.currency.toUpperCase()}
                   </TableCell>
 

@@ -143,7 +143,7 @@ export function VendorServicesTable({ services }: VendorServicesTableProps) {
                       <div className="min-w-0">
                         <Link
                           href={`/services/${service._id}`}
-                          className="font-serif font-medium text-sm text-deep-ink hover:text-rosewood transition-colors truncate block max-w-[220px]"
+                          className="font-sans font-medium text-sm text-deep-ink hover:text-rosewood transition-colors truncate block max-w-[220px]"
                         >
                           {service.title}
                         </Link>

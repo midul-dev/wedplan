@@ -6,7 +6,6 @@ import {
   Upload,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -23,7 +22,6 @@ import {
 import {
   ApiResponse,
   SERVICE_CATEGORIES,
-  ServiceCategory,
   WeddingService,
 } from "@/types/wedding";
 import { cn } from "@/lib/utils";

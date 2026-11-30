@@ -19,7 +19,8 @@ export default async function SignInPage({
 
   return (
     <AuthShell
-      title="Welcome Back"
+      eyebrow="Member access"
+      title="Welcome back"
       subtitle="Sign in to your WedPlan account to manage your celebration details and vendor bookings."
     >
       <Suspense fallback={null}>

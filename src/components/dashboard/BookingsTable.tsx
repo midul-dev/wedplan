@@ -104,29 +104,29 @@ export function BookingsTable({
         </div>
       )}
 
-      <div className="rounded-2xl border border-zinc-200 bg-pure-alabaster overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-pure-alabaster overflow-hidden">
         <Table>
-          <TableHeader className="bg-soft-pearl/80">
-            <TableRow className="border-b border-zinc-200 hover:bg-transparent">
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 pl-6">
+          <TableHeader className="bg-soft-pearl">
+            <TableRow className="border-b border-border hover:bg-transparent">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5 pl-6">
                 Service
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                 Vendor
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
-                Event Date
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
+                Event date
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                 Location
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                 Status
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5">
                 Requested
               </TableHead>
-              <TableHead className="font-semibold text-deep-ink text-xs uppercase tracking-wider py-3.5 text-right pr-6">
+              <TableHead className="font-medium text-deep-ink text-xs py-3.5 text-right pr-6">
                 Actions
               </TableHead>
             </TableRow>
@@ -159,7 +159,7 @@ export function BookingsTable({
                       <div className="min-w-0">
                         <Link
                           href={`/services/${booking.serviceId}`}
-                          className="font-serif font-semibold text-sm text-deep-ink hover:text-rosewood transition-colors truncate block max-w-[200px]"
+                          className="font-sans font-medium text-sm text-deep-ink hover:text-rosewood transition-colors truncate block max-w-[200px]"
                         >
                           {booking.serviceName}
                         </Link>

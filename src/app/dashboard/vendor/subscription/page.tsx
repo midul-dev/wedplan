@@ -40,14 +40,14 @@ export default async function VendorSubscriptionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="pb-6 border-b border-zinc-200">
-        <p className="text-xs uppercase tracking-wider font-semibold text-rosewood">
-          Growth & Billing
+      <div className="pb-6 border-b border-border space-y-1">
+        <p className="text-xs font-medium text-rosewood">
+          Growth & billing
         </p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-deep-ink tracking-tight mt-0.5">
-          Subscription & Billing
+        <h1 className="font-serif text-2xl sm:text-3xl font-medium text-deep-ink tracking-tight">
+          Membership & billing
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 font-sans mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground font-sans">
           Upgrade to Premium for unlimited service listings, verified trust
           badges, and priority couple reach.
         </p>

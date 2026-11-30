@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, CalendarCheck2, ShieldCheck } from "lucide-react";
 import {
@@ -13,66 +14,114 @@ const STEPS = [
   {
     step: "01",
     title: "Discover & Compare",
+    subtitle: "Curated visual portfolios",
     icon: Compass,
+    image:
+      "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1200&q=80",
     description:
-      "Explore curated portfolios with cinematic galleries, verified guest reviews, transparent pricing, and specific amenity details.",
+      "Explore vetted estates, photographers, and florists with transparent pricing, capacity notes, and itemized inclusions.",
   },
   {
     step: "02",
     title: "Request Your Date",
+    subtitle: "Direct calendar inquiries",
     icon: CalendarCheck2,
+    image:
+      "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80",
     description:
-      "Send a seamless booking request with your celebration date, guest count, and vision notes directly to the vendor's private dashboard.",
+      "Send your celebration date, guest count, and event vision directly to each vendor without awkward back-and-forth emails.",
   },
   {
     step: "03",
     title: "Track & Confirm",
+    subtitle: "One cohesive ledger",
     icon: ShieldCheck,
+    image:
+      "https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=1200&q=80",
     description:
-      "Receive official acceptance notices, review package deliverables, and secure your wedding team with complete transparency.",
+      "Monitor approval statuses, compare confirmed proposals, and keep your entire wedding vendor roster organized in one place.",
   },
 ];
 
 export function HowItWorks() {
   return (
-    <div className="w-full bg-deep-ink text-pure-alabaster">
-      <MotionSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Editorial Section Header with Dark Palette */}
-        <div className="max-w-3xl mb-12 space-y-2">
-          <p className="text-xs font-medium text-rose-300">
-            Three-step booking
-          </p>
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-pure-alabaster">
-            How WedPlan works
-          </h2>
-          <p className="text-sm sm:text-base text-[#efe9de]/75 font-sans leading-relaxed">
-            From initial discovery to confirmed dates, coordinate your wedding team in one ledger.
-          </p>
+    <div className="w-full bg-[#F7F6F3] border-t border-[#E4E4E7]">
+      <MotionSection
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20"
+      >
+        {/* Editorial Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-sans text-xs font-medium text-[#881337]">
+              Three-step booking
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#18181B]">
+              How WedPlan works
+            </h2>
+            <p className="font-sans text-sm sm:text-base text-[#52525B] leading-relaxed">
+              From initial discovery to confirmed celebration dates, coordinate
+              every vendor inquiry with effortless clarity
+            </p>
+          </div>
+
+          <Link
+            href="/services"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "rounded-lg h-10 px-5 text-sm font-medium border-[#E4E4E7] bg-[#FFFFFF] text-[#18181B] hover:border-[#881337] hover:text-[#881337] transition-colors duration-200 shrink-0 self-start md:self-auto"
+            )}
+          >
+            <span>Explore directory</span>
+            <ArrowRight className="size-4 ml-1.5" strokeWidth={1.5} />
+          </Link>
         </div>
 
-        {/* 3 Numbered Steps Grid */}
+        {/* 3 Photo-Backed Architectural Step Cards */}
         <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {STEPS.map((s) => {
             const Icon = s.icon;
             return (
               <MotionStaggerItem
                 key={s.step}
-                className="relative flex flex-col justify-between p-6 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors space-y-6"
+                className="group flex flex-col overflow-hidden bg-[#FFFFFF] border border-[#E4E4E7] hover:border-[#881337]/40 rounded-xl transition-colors duration-200"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-white/10 text-rose-300 border border-white/10">
-                    <Icon className="size-4" strokeWidth={1.5} />
+                {/* Top Editorial Photo Frame */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#18181B]">
+                  <Image
+                    src={s.image}
+                    alt={s.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#18181B]/70 via-[#18181B]/15 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFFFFF]/95 text-[#881337] font-serif text-sm font-semibold tabular-nums">
+                      {s.step}
+                    </span>
+                    <span className="font-sans text-xs font-medium text-white/90">
+                      {s.subtitle}
+                    </span>
                   </div>
-                  <span className="font-serif text-2xl font-medium text-white/30 tabular-nums">
-                    {s.step}
-                  </span>
                 </div>
 
-                <div className="space-y-2">
-                  <h3 className="font-serif text-xl font-medium text-pure-alabaster tracking-tight">
-                    {s.title}
-                  </h3>
-                  <p className="font-sans text-sm text-[#efe9de]/75 leading-relaxed">
+                {/* Card Body */}
+                <div className="flex flex-1 flex-col p-6 space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <Icon
+                      className="size-4 text-[#881337] shrink-0"
+                      strokeWidth={1.5}
+                    />
+                    <h3 className="font-serif text-xl font-semibold tracking-tight text-[#18181B]">
+                      {s.title}
+                    </h3>
+                  </div>
+
+                  <p className="font-sans text-sm text-[#52525B] leading-relaxed">
                     {s.description}
                   </p>
                 </div>
@@ -81,16 +130,22 @@ export function HowItWorks() {
           })}
         </MotionStaggerGrid>
 
-        {/* Bottom CTA Banner */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="font-serif text-lg text-pure-alabaster font-medium">
-            Start comparing venues and artisans for your date
-          </p>
+        {/* Bottom Editorial Invitation Bar */}
+        <div className="mt-12 p-6 sm:p-8 rounded-xl bg-[#FFFFFF] border border-[#E4E4E7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-[#18181B]">
+              Ready to assemble your wedding team?
+            </p>
+            <p className="font-sans text-xs sm:text-sm text-[#52525B]">
+              Browse verified venues, photographers, florists, and couture
+              ateliers available for your celebration date.
+            </p>
+          </div>
           <Link
             href="/services"
             className={cn(
               buttonVariants({ variant: "default" }),
-              "bg-rosewood hover:bg-rosewood-hover text-pure-alabaster rounded-lg h-10 px-5 text-sm font-medium transition-colors"
+              "bg-[#881337] hover:bg-[#6f102d] text-white rounded-lg h-10 px-6 text-sm font-medium transition-colors duration-200 shrink-0"
             )}
           >
             <span>Browse all services</span>

@@ -26,7 +26,7 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-pure-alabaster font-sans">
+    <div className="flex min-h-screen bg-pure-alabaster font-sans overflow-x-clip">
       {/* Desktop Persistent Sidebar (240px, lg:flex) */}
       <div className="hidden lg:flex shrink-0">
         <DashboardSidebar user={user} />
@@ -44,17 +44,17 @@ export function DashboardShell({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-xl border border-zinc-200 text-deep-ink"
+                  className="size-11 min-h-[44px] min-w-[44px] rounded-lg border border-border text-deep-ink"
                   aria-label="Toggle Dashboard Menu"
                 />
               }
             >
-              <Menu className="size-5" />
+              <Menu className="size-5" strokeWidth={1.5} />
             </SheetTrigger>
 
             <SheetContent
               side="left"
-              className="w-68 p-0 bg-soft-pearl"
+              className="w-[85vw] max-w-[280px] p-0 bg-soft-pearl overflow-y-auto"
             >
               <SheetHeader className="sr-only">
                 <SheetTitle>Dashboard Navigation</SheetTitle>
@@ -68,8 +68,8 @@ export function DashboardShell({
           </Sheet>
         </header>
 
-        {/* Main Content Canvas (p-6 lg:p-10) */}
-        <main className="flex-1 p-6 sm:p-8 lg:p-10 bg-pure-alabaster max-w-7xl w-full">
+        {/* Main Content Canvas */}
+        <main className="flex-1 min-w-0 w-full max-w-7xl px-4 py-6 sm:p-8 lg:p-10 bg-pure-alabaster">
           {children}
         </main>
       </div>
