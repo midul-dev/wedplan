@@ -26,6 +26,30 @@ export function SignInForm({
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const resolveCallbackUrl = () =>
+    callbackUrl ||
+    getSafeCallbackUrl(
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("callbackUrl")
+        : null
+    );
+
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      await signIn.social({
+        provider: "google",
+        callbackURL: resolveCallbackUrl() || "/dashboard/customer",
+      });
+    } catch (err: unknown) {
+      setLoading(false);
+      toast.error("Google sign in failed", {
+        description:
+          err instanceof Error ? err.message : "Unable to connect to Google.",
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -173,7 +197,8 @@ export function SignInForm({
         type="button"
         variant="outline"
         disabled={loading}
-        className="w-full h-11 rounded-xl border-zinc-200 text-deep-ink hover:bg-zinc-50 font-medium text-sm flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={handleGoogleSignIn}
+        className="w-full h-11 rounded-xl border-zinc-200 text-deep-ink hover:bg-zinc-50 font-medium text-sm flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         <svg className="size-4" viewBox="0 0 24 24">
           <path

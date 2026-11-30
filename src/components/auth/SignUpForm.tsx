@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
-import { signUp } from "@/lib/auth-client";
+import { signIn, signUp } from "@/lib/auth-client";
 import {
   buildSignInUrl,
   getDefaultDashboardPath,
@@ -29,6 +29,30 @@ export function SignUpForm({
   const [password, setPassword] = useState("");
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleGoogleSignUp = async () => {
+    setLoading(true);
+    try {
+      const target =
+        callbackUrl ||
+        getSafeCallbackUrl(
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("callbackUrl")
+            : null
+        ) ||
+        "/dashboard/customer";
+      await signIn.social({
+        provider: "google",
+        callbackURL: target,
+      });
+    } catch (err: unknown) {
+      setLoading(false);
+      toast.error("Google sign up failed", {
+        description:
+          err instanceof Error ? err.message : "Unable to connect to Google.",
+      });
+    }
+  };
 
   const hasMinLength = password.length >= 6;
   const hasUppercase = /[A-Z]/.test(password);
@@ -393,7 +417,8 @@ export function SignUpForm({
         type="button"
         variant="outline"
         disabled={loading}
-        className="w-full h-11 rounded-xl border-zinc-200 text-deep-ink hover:bg-zinc-50 font-medium text-sm flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={handleGoogleSignUp}
+        className="w-full h-11 rounded-xl border-zinc-200 text-deep-ink hover:bg-zinc-50 font-medium text-sm flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         <svg className="size-4" viewBox="0 0 24 24">
           <path

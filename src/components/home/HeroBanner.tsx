@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Search, MapPin, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MotionReveal } from "@/components/shared/MotionSection";
@@ -77,13 +78,22 @@ export function HeroBanner() {
             </form>
           </div>
 
-          {/* Quiet factual highlights */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs text-[#efe9de]/75 border-t border-white/15">
-            <span>Vetted vendor portfolios</span>
-            <span aria-hidden="true">·</span>
-            <span>Direct date inquiries</span>
-            <span aria-hidden="true">·</span>
-            <span>Itemized package pricing</span>
+          {/* Quiet factual highlights & Explore CTA */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 text-xs text-[#efe9de]/75 border-t border-white/15">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <span>Vetted vendor portfolios</span>
+              <span aria-hidden="true">·</span>
+              <span>Direct date inquiries</span>
+              <span aria-hidden="true">·</span>
+              <span>Itemized package pricing</span>
+            </div>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-pure-alabaster hover:text-champagne-amber transition-colors"
+            >
+              <span>Explore Wedding Services</span>
+              <ArrowRight className="size-4" strokeWidth={1.5} />
+            </Link>
           </div>
         </MotionReveal>
       </div>

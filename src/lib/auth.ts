@@ -13,6 +13,12 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  socialProviders: {
+        google: { 
+            clientId: process.env.GOOGLE_CLIENT_ID as string, 
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string, 
+        }, 
+    },
   user: {
     additionalFields: {
       role: {
@@ -36,6 +42,19 @@ export const auth = betterAuth({
         jwt(), 
     ],
   databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const allowedRole = user.role === "vendor" ? "vendor" : "customer";
+          return {
+            data: {
+              ...user,
+              role: allowedRole,
+            },
+          };
+        },
+      },
+    },
     session: {
       create: {
         before: async (session) => {
